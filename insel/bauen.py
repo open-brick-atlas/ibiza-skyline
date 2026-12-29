@@ -15,7 +15,7 @@ DATEN = HIER / "daten"
 if (HIER.parents[1] / "skyline-toolset" / "skyline").is_dir():
     sys.path.append(str(HIER.parents[1] / "skyline-toolset"))
 import skyline
-from skyline import bestand, entwurf, verbund
+from skyline import bestand, entwurf, stabilitaet, verbund
 
 CREDIT = (
     "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright · "
@@ -203,10 +203,13 @@ def raster(feld):
     return ["".join(feld.get((x, y), ".") for x in range(B)) for y in range(T)]
 
 
-def baue(lagen, optimieren=True):
+def baue(lagen, optimieren=True, *, referenz=False):
     darunter, seiten, teile = [], [], {}
     boden = relief()
     start = unterbau(boden)
+    sockel = start if referenz else lade("sockel")
+    if len(sockel) != BASIS:
+        raise ValueError("Falsche Lagenzahl des Verlegeplans")
     tafel = schild()
 
     def schritte(gruppe, name, z):
@@ -222,7 +225,22 @@ def baue(lagen, optimieren=True):
             mosaik = belegen(raster(tafel), MOSAIK, darunter)
             schritte(mosaik, NAME, z)
             feld = {p: c for p, c in feld.items() if p not in tafel}
-        platten = start[z - 1] if z <= BASIS else fusion(belegen(raster(feld), FORMEN, darunter))
+        if z <= BASIS:
+            platten = sockel[z - 1]
+            belegung = [
+                (i, j)
+                for e, x, y, b, t in platten
+                for i in range(x, x + b)
+                for j in range(y, y + t)
+            ]
+            if (
+                len(belegung) != len(feld)
+                or set(belegung) != feld.keys()
+                or any((e, min(b, t), max(b, t)) not in FORMEN["M"] for e, x, y, b, t in platten)
+            ):
+                raise ValueError(f"Sockel für Lage {z} neu prüfen")
+        else:
+            platten = fusion(belegen(raster(feld), FORMEN, darunter))
         if optimieren and z > BASIS:
             gedeckt = lagen[z][1] if z < len(lagen) else {}
             fix = {
@@ -233,12 +251,24 @@ def baue(lagen, optimieren=True):
             platten = fusion(streifen(platten, fix, darunter, FORMEN))
         darunter = sorted(platten, key=lambda a: (a[2] // 12, a[1] // 16, a[2], a[1]))
         schritte(darunter, name, z)
+        if z == BASIS:
+            # Feste Referenz für die Gestaltung ab Lage 3. So bleiben alle
+            # oberen Platten und Fliesen beim Austausch des Sockels erhalten.
+            darunter = sorted(start[z - 1], key=lambda a: (a[2] // 12, a[1] // 16, a[2], a[1]))
     return {"pages": seiten, "parts": teile}
 
 
 def vorschau(plan, orte):
     dateien = export(plan)
+    basis = stabilitaet.analysiere(plan)
+    fugen = basis["fugen"][0]
     return {
+        "sockel": {
+            "unten": fugen["unten"],
+            "oben": fugen["oben"],
+            "teile": basis["teile"],
+            "punkte": basis["engstellen"],
+        },
         "name": "Eivissa",
         "mass": [max(v) - min(v) + 1 for v in zip(*sockelflaeche(relief()))],
         "basis": BASIS,
@@ -290,9 +320,12 @@ def export(plan):
 def ausgabe():
     parser = argparse.ArgumentParser(description="Ibiza aus dem geografischen Raster bauen")
     parser.add_argument("ziel", type=Path, help="neuer Zielordner")
+    parser.add_argument(
+        "--referenz", action="store_true", help="ursprünglichen Sockel für den Vergleich erzeugen"
+    )
     args = parser.parse_args()
     lagen, orte = gestalte()
-    plan = baue(lagen)
+    plan = baue(lagen, referenz=args.referenz)
     daten = kompakt(vorschau(plan, orte))
     html = (HIER / "ansicht.html").read_text(encoding="utf-8")
     if html.count("__MODELL__") != 1:

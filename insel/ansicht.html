@@ -59,8 +59,8 @@ h1{font:normal clamp(70px,6.6vw,112px)/1 var(--serif);letter-spacing:-.06em;marg
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #stage canvas:focus-visible{outline-offset:-4px}
-#pins,#leaders,#coastline{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#leaders,#coastline{width:100%;height:100%}
+#pins,#leaders,#coastline,#risks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#leaders,#coastline,#risks{width:100%;height:100%}
 #coast{position:absolute;left:8px;top:20px;display:flex;align-items:center;gap:8px;background:var(--glass);border-radius:24px;padding:0 15px;border:1px solid var(--line);font-size:13px;font-weight:600}
 #coast[aria-pressed=true]{color:white;background:var(--ink);border-color:transparent}
 #coast[aria-pressed=true] svg{color:#ffb36b}
@@ -149,9 +149,18 @@ dialog button{font-size:25px;min-width:44px}
  #facts{max-width:124px}
 }
 @media(prefers-reduced-motion:no-preference){button,.pin span{transition:background .16s,color .16s}}
-#build{margin:0 0 15px;border-top:1px solid var(--line);font-size:14px}
-#build summary{padding:12px 0;cursor:pointer;color:var(--sea);font-weight:620}
-#build summary small{color:var(--muted);font-weight:450;margin-left:6px}
+#build,#joints{margin:0;border-top:1px solid var(--line);font-size:14px}
+#build summary,#joints summary{padding:12px 0;cursor:pointer;color:var(--sea);font-weight:620}
+#build summary small,#joints summary small{color:var(--muted);font-weight:450;margin-left:6px}
+#joints{padding-bottom:10px}
+#joints select{color:var(--ink);background:var(--paper);max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
+#joints p{font-size:13px;margin:6px 0 10px}
+#riskSpot{font-weight:600}
+#jointKey{display:flex;flex-wrap:wrap;gap:4px 14px}
+#jointKey span{display:inline-flex;align-items:center;gap:6px}
+#jointKey span:before{content:"";width:20px;border-top:3px dashed #bb7611}
+#jointKey span:nth-child(2):before{border-top:3px solid #148082}
+#jointKey span:last-child:before{background:#e66a20;width:10px;height:10px;border:none;border-radius:50%}
 #build p{font-size:13px;color:var(--muted)}
 #build section{display:flex;align-items:center;gap:12px}
 #step{min-width:40px;width:100%;margin:0;flex:1;accent-color:var(--hot)}
@@ -200,6 +209,13 @@ dialog button{font-size:25px;min-width:44px}
           <path stroke="#fff4cc" stroke-width="1.15" vector-effect="non-scaling-stroke"/>
         </g>
       </svg>
+      <svg id="risks" aria-hidden="true" hidden>
+        <g id="jointGrid" fill="none">
+          <path id="lowerSeams" stroke="#ffd170" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+          <path id="upperSeams" stroke="#94f0ee" vector-effect="non-scaling-stroke"/>
+        </g>
+        <g id="within"></g>
+      </svg>
       <svg id="leaders" aria-hidden="true"></svg>
       <div id="pins" aria-label="Orte auf der Insel"></div>
       <button id="coast" hidden aria-pressed="false" aria-label="Küstenlinie von OpenStreetMap in der Draufsicht, vereinfacht" title="Vereinfachte Küste nach OpenStreetMap">
@@ -243,6 +259,14 @@ dialog button{font-size:25px;min-width:44px}
       <p id="buildhint"></p>
       <ul id="materials"></ul>
       <p>Frühere Schritte erscheinen grau. Tippe auf eine Position in der Liste, um das Teil heranzuzoomen. Die Maße nennen Breite und Tiefe in der Draufsicht. Spalte und Reihe zählen ab 1 von der Nordwestecke des Rasters. Die Grundschichten auf einer ebenen, festen Unterlage ausrichten.</p>
+    </details>
+    <details id="joints">
+      <summary>Sockel prüfen <small id="jointCount"></small></summary>
+      <p id="jointFacts"></p>
+      <p id="jointKey"><span>Fugen unten</span><span>Fugen oben</span><span>Einzelkontakt</span></p>
+      <select id="jointSelect" aria-label="Kritische Noppe auswählen"></select>
+      <p id="riskSpot" aria-live="polite"></p>
+      <p>Fällt ein orange markierter Kontakt aus, löst sich mindestens ein Teil vom Sockel. Wähle eine Stelle, um die zugehörigen Bauschritte zu sehen. Die Rechnung erfasst nur die beiden Sockellagen und setzt keine gemessenen Klemmkräfte voraus.</p>
     </details>
   </section>
 </main>
@@ -318,8 +342,9 @@ function footprint(){
   $('shadow').setAttribute('d',strips.join(''));
 }
 let visible=[], selected=-1, marks=true, request=0, motion;
-let manual=false;
+let manual=false, inspecting=false;
 function slice(index,progress=null){
+  if(inspecting && (progress!==null || index>M.basis))closeJoints(false);
   if(manual && progress===null){$('build').open=false;manual=false;$('layers').hidden=false}
   if(progress!==null) manual=true;
   index=clamp(index,1,levels.length);
@@ -604,6 +629,19 @@ function render(now){
   $('bar').style.width=size*1000*v.k/M.meter+'px';
   $('in').disabled=view.zoom>=12;$('out').disabled=view.zoom<=.75;
   positionPins(v);
+  if(inspecting){
+    const [x0,y0]=v.at(0,0,levels[layer.value-1]*elevation);
+    $('jointGrid').setAttribute('transform','matrix('+[v.c*v.k,v.s*v.u*v.k,-v.s*v.k,v.c*v.u*v.k,x0,y0].join(' ')+')');
+    $('jointGrid').setAttribute('stroke-width',clamp(v.k*.14,.85,2.25));
+    $('upperSeams').toggleAttribute('hidden',Number(layer.value)===1);
+    $('jointKey').children[1].hidden=Number(layer.value)===1;
+    for(const [i,{x,y}] of M.sockel.punkte.entries()){
+      const [u,t]=v.at(x+.5,y+.5,levels[layer.value-1]*elevation+.22);
+      const ring=$('within').children[i];
+      ring.setAttribute('cx',u);ring.setAttribute('cy',t);
+      ring.setAttribute('r',Math.max(3,v.k*.5));
+    }
+  }
 }
 let coast=false,oldMarks=true;
 function shore(active){
@@ -632,7 +670,10 @@ function move(to){
   if(reduce){motion=null;view=to}else motion={start:performance.now(),from,to};
   schedule();
 }
-function reset(){select(-1);move(start())}
+function reset(){
+  if(inspecting){closeJoints(false);slice(levels.length)}
+  select(-1);move(start());
+}
 function north(){select(-1);move({...start(),a:0,e:90})}
 function shift(dx,dy,at=project()){
   view.x=clamp(view.x-(dx*at.c+dy*at.s/at.u)/at.k,0,W);
@@ -847,6 +888,66 @@ $('build').ontoggle=()=>{
 step.oninput=()=>assemble(+step.value);
 $('backward').onclick=()=>assemble(+step.value-1);
 $('forward').onclick=()=>assemble(+step.value+1);
+// Nur die beiden Sockellagen fließen in diese Ausfallprobe ein.
+const joints=$('joints'), chooser=$('jointSelect'), risk=M.sockel;
+const points=risk.punkte;
+function jointLines(level){
+  const grid=new Int32Array(W*D).fill(-1);
+  parts.forEach(([x,y,z,w,d],i)=>{
+    if(z!==level)return;
+    for(let j=y;j<y+d;j++)grid.fill(i,j*W+x,j*W+x+w);
+  });
+  const commands=[];
+  for(let y=0;y<D;y++)for(let x=0;x<W;x++){
+    const p=y*W+x, id=grid[p];
+    if(id<0)continue;
+    if(x>0 && grid[p-1]>=0 && grid[p-1]!==id)commands.push('M'+x+' '+y+'v1');
+    if(y>0 && grid[p-W]>=0 && grid[p-W]!==id)commands.push('M'+x+' '+y+'h1');
+  }
+  return commands.join('');
+}
+$('lowerSeams').setAttribute('d',jointLines(0));
+$('upperSeams').setAttribute('d',jointLines(1));
+$('jointCount').textContent=points.length+' kritische Noppen';
+$('jointFacts').textContent=count(risk.teile)+' Platten · '+count(risk.unten.ueberbrueckt)+
+  ' von '+count(risk.unten.gesamt)+' Fugenabschnitten der unteren Lage sind überbrückt.';
+chooser.add(new Option('Alle Kontakte zeigen','-1'));
+for(const [i,{x,y}] of points.entries()){
+  chooser.add(new Option(number(i)+' · Spalte '+(x+1)+' · Reihe '+(y+1),String(i)));
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('fill','#ff872d');c.setAttribute('fill-opacity','.78');
+  c.setAttribute('stroke','white');c.setAttribute('stroke-width','1.25');
+  $('within').append(c);
+}
+
+function closeJoints(restore){
+  inspecting=false;joints.open=false;
+  $('risks').setAttribute('hidden','');
+  if(restore){slice(levels.length);move(start())}
+}
+function showJoint(){
+  const q=points[+chooser.value];
+  select(-1);slice(M.basis);
+  if(q){
+    const hits=[];
+    parts.forEach(([x,y,z,w,d],i)=>{
+      if(z<M.basis&&x<=q.x&&q.x<x+w&&y<=q.y&&q.y<y+d)hits.push(M.schritte[i]);
+    });
+    $('riskSpot').textContent='Bauschritte '+hits.join(' und ')+' · Ausfall betrifft '+
+      q.teile+(q.teile===1?' Teil':' Teile');
+  }else $('riskSpot').textContent='';
+  move({...start(),a:0,e:90,...(q?{x:q.x+.5,y:q.y+.5,zoom:8}:{})});
+  if(stage.getBoundingClientRect().bottom<stage.clientHeight*.65)stage.scrollIntoView({block:'start'});
+}
+joints.ontoggle=()=>{
+  if(joints.open){
+    if(manual)leaveBuild();
+    inspecting=true;
+    $('risks').removeAttribute('hidden');
+    chooser.value='-1';showJoint();
+  }else if(inspecting)closeJoints(true);
+};
+chooser.onchange=showJoint;
 layer.max=levels.length;
 select(-1);slice(levels.length);
 new ResizeObserver(schedule).observe(stage);

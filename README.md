@@ -10,19 +10,22 @@ Die ganze Hauptinsel mit ihren Buchten, den Höhenzügen im Norden und Westen un
 
 Der dunkelblaue Sockel folgt den vier Inseln mit einem vier Noppen breiten Saum. Im Südwesten trägt er den katalanischen Namen **EIVISSA** als Mosaik aus 78 glatten Fliesen.
 
-**108 × 87 Noppen** · 86,4 × 69,6 cm · **3.831 Teile** in 80 Sorten · 19 Lagen · 250 Bauschritte
+**108 × 87 Noppen** · 86,4 × 69,6 cm · **3.825 Teile** in 80 Sorten · 19 Lagen · 249 Bauschritte
 
 [3D-Modell in LDraw](insel/modell/ibiza.ldr) · [Teilebedarf als CSV](insel/modell/pick-a-brick.csv) · [Bauplan](insel/modell/plan.json) · [Geodaten und Prüfungen](insel/README.md)
+
+[Sockelvergleich und Biegemodell](insel/VERBUND.md) · 474 Sockelplatten · 1.788 von 1.788 unteren Fugenabschnitten überbrückt
 
 ## Die Insel erkunden
 
 Die [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/) lässt sich ohne Anmeldung direkt im Browser öffnen. Auf dem Smartphone kannst du die Insel mit einem Finger drehen und mit zwei Fingern zoomen oder verschieben.
 
-Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml?query=branch%3Amain) enthält nach einem erfolgreichen Lauf die eigenständige Datei `Ibiza-Skyline.html`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
+Die öffentliche Seite folgt dem Stand auf `main`. Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml) enthält nach einem erfolgreichen Lauf die eigenständige Datei `Ibiza-Skyline.html`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
 
 - **Küstenlinie** legt den vereinfachten OSM-Umriss über die Draufsicht. Heranzoomen zeigt, welche Buchten auf dem Raster erhalten bleiben.
 - **Orte entdecken** führt zur Kathedrale und den Bastionen von Dalt Vila, zum Far des Moscarter und sieben weiteren Bauwerken.
 - **Bauschritte und Teile** zeigt bis zu 16 neue Teile pro Schritt in Farbe. Die Liste nennt Elementnummern und Einbaupositionen. Ein Klick springt zum gewählten Teil.
+- **Sockel prüfen** zeigt die Fugen beider Lagen und führt zu den 29 kritischen Noppen mit den zugehörigen Bauschritten.
 - **Modell & Quellen** bietet LDraw-Modell, CSV, zwei gerenderte Ansichten und die Quellen zu den Bauwerken.
 
 ![Die Kathedrale mit rotem Dach, Bastionen und weiße Häuser von Dalt Vila an der Küste](insel/dalt-vila.jpg)

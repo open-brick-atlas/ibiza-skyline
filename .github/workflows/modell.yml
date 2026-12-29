@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: open-brick-atlas/skyline-toolset
-          ref: 47fceff7d874f90c299e91e2c82eb8f9a1c878c8
+          ref: 6d8023e7720e15cb17177bdba93f0fef836c86c6
           path: .ci/skyline-toolset
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -29,10 +29,13 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/.ci/skyline-toolset
         run: |
+          python3 -m pip install ".ci/skyline-toolset[mechanik]"
           python3 -m unittest discover -s insel -v
           python3 insel/bauen.py ausgabe/insel
           python3 -m skyline abgleich --plan insel/modell/plan.json insel/modell/pick-a-brick.csv
           python3 -m skyline verbund --plan insel/modell/plan.json --katalog insel/daten/katalog.json --streng
+          python3 -m skyline stabilitaet --plan insel/modell/plan.json --zusammenhaengend --max-fugen 0 --max-engstellen 29 --biegung --json ausgabe/insel/stabilitaet.json
+          python3 -m skyline stabilitaet --plan insel/modell/plan.json --bis 3 --zusammenhaengend --max-fugen 96 --max-engstellen 137
       - name: Ansicht, alle Bauschritte und beide Downloads im Browser testen
         run: |
           python3 -m pip install playwright==1.62.0
@@ -46,6 +49,9 @@ jobs:
             ausgabe/insel/ibiza.ldr
             ausgabe/insel/pick-a-brick.csv
             ausgabe/insel/plan.json
+            ausgabe/insel/stabilitaet.json
+            insel/sockelvergleich.svg
+            insel/VERBUND.md
             insel/README.md
           if-no-files-found: error
           retention-days: 30

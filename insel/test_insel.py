@@ -26,6 +26,8 @@ from bauen import (
 )
 from kueste import FLIESEN, NAME, schild
 from skyline.pruefung import pruefe_ldraw
+from skyline import stabilitaet
+from vergleich import bild
 
 ORDNER = HIER / "modell"
 
@@ -214,8 +216,62 @@ class Insel(unittest.TestCase):
         self.assertEqual(fliesen.keys(), {(3, p) for p in tafel})
         self.assertEqual(Counter(fliesen.values()), {"White": 62, "Dark Blue": 141})
         self.assertEqual(
-            [s["s"] for s in self.plan["pages"] if s["name"] == NAME], list(range(32, 37))
+            [s["s"] for s in self.plan["pages"] if s["name"] == NAME], list(range(31, 36))
         )
+
+    @classmethod
+    def referenz(cls):
+        if not hasattr(cls, "_alt"):
+            cls._alt = baue(cls.lagen, referenz=True)
+        return cls._alt
+
+    def test_sockelvergleich(self):
+        alt, neu = self.referenz(), self.plan
+
+        def aufbau(plan):
+            return [(s["name"], t) for s in plan["pages"] for t in s["items"] if t[5] > 2]
+
+        self.assertEqual(aufbau(alt), aufbau(neu))
+        self.assertEqual(bild(alt, neu).encode(), (HIER / "sockelvergleich.svg").read_bytes())
+        a, b = [stabilitaet.analysiere(p) for p in (alt, neu)]
+        self.assertEqual((a["teile"], a["bruecken"], a["max_abtrennbar"]), (480, 122, 4))
+        self.assertEqual((a["fugen"][0]["durchgehend"], a["fugen"][0]["laengste"]), (232, 24))
+        self.assertEqual(
+            (b["gruppen"], b["teile"], b["bruecken"], b["max_abtrennbar"]), (1, 474, 29, 1)
+        )
+        f = b["fugen"][0]
+        self.assertEqual(f["durchgehend"], 0)
+        for k, anzahl in [("unten", 1788), ("oben", 1768)]:
+            self.assertEqual((f[k]["gesamt"], f[k]["ueberbrueckt"]), (anzahl, anzahl))
+        spitzen = {(p["x"], p["y"]) for p in f["spitzen"]}
+        self.assertEqual(len(spitzen), 17)
+        self.assertTrue(spitzen <= {(p["x"], p["y"]) for p in b["engstellen"]})
+        for plan, anzahl, lang in [(alt, 105, 8), (neu, 96, 7)]:
+            r = stabilitaet.analysiere(plan, bis=3)
+            self.assertEqual(
+                (r["fugen"][1]["durchgehend"], r["fugen"][1]["laengste"]), (anzahl, lang)
+            )
+
+    def test_biegung(self):
+        try:
+            import numpy
+            from importlib.util import find_spec
+
+            if find_spec("scipy") is None:
+                raise ImportError
+        except ImportError:
+            self.skipTest("Optionaler Vergleich erfordert NumPy und SciPy")
+        from skyline.biegung import vergleiche
+
+        for r in vergleiche(self.referenz(), self.plan):
+            # Die Differenz der 2×2-Nachgiebigkeitsmatrizen soll positiv
+            # definit sein, auch für Mischungen der beiden Lastfälle.
+            def matrix(c):
+                return numpy.array([[c["x"], c["xy"]], [c["xy"], c["y"]]])
+
+            alt, neu = map(matrix, (r["vorher"], r["nachher"]))
+            self.assertGreater(numpy.linalg.eigvalsh(alt - neu)[0], 0)
+            self.assertLess(max(r["relativ"].values()), 0.80)
 
     def test_verbund_und_farbe(self):
         self.assertEqual(len(self.schichten), len(self.lagen))
@@ -247,7 +303,7 @@ class Insel(unittest.TestCase):
     def test_csv_und_fehlen_einer_sorte(self):
         ist = bestand.importiere((ORDNER / "pick-a-brick.csv").read_text())
         self.assertEqual(ist, self.bedarf)
-        self.assertEqual((len(ist), sum(ist.values())), (80, 3831))
+        self.assertEqual((len(ist), sum(ist.values())), (80, 3825))
         self.assertFalse(bestand.abgleich(self.plan, ist))
         self.assertEqual(ist.pop("346028"), 36)
         (diff,) = bestand.abgleich(self.plan, ist)
@@ -272,7 +328,7 @@ class Insel(unittest.TestCase):
         self.assertEqual(m["name"], "Eivissa")
         self.assertEqual(m["basis"], 2)
         self.assertEqual(set(m["fliesen"]), set(FLIESEN))
-        self.assertEqual(max(m["schritte"]), 250)
+        self.assertEqual(max(m["schritte"]), 249)
 
     def test_optimierung(self):
         roh = baue(self.lagen, optimieren=False)

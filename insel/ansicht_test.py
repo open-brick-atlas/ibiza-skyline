@@ -92,6 +92,41 @@ def teste(browser, pfad, mobil):
     p.click("#build summary")
     p.wait_for_selector("#layer")
     assert p.locator("#layer").input_value() == str(lagen)
+    p.click("#joints summary")
+    p.wait_for_selector("#risks")
+    assert p.locator("#layer").input_value() == "2"
+    kritisch = p.evaluate("M.sockel.punkte")
+    assert p.locator("#risks circle").count() == len(kritisch) == 29
+    assert p.locator("#jointSelect option").count() == 1 + len(kritisch)
+    for seite, id in (("unten", "lowerSeams"), ("oben", "upperSeams")):
+        pfade = p.get_attribute("#" + id, "d")
+        assert pfade.count("M") == p.evaluate("M.sockel." + seite + ".gesamt")
+    p.click("#prev")
+    p.wait_for_selector("#upperSeams", state="hidden")
+    p.click("#next")
+    p.wait_for_selector("#upperSeams", state="visible")
+    for i, q in enumerate(kritisch):
+        schritte = [
+            str(seite["s"])
+            for seite in seiten
+            for _, x, y, b, t, z in seite["items"]
+            if z <= 2 and x <= q["x"] < x + b and y <= q["y"] < y + t
+        ]
+        p.select_option("#jointSelect", str(i))
+        assert " und ".join(schritte) in p.inner_text("#riskSpot")
+        assert p.evaluate("[view.x,view.y]") == [q["x"] + 0.5, q["y"] + 0.5]
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.click("#home")
+    assert p.locator("#risks").is_hidden()
+    assert p.locator("#layer").input_value() == str(lagen)
+    p.click("#build summary")
+    p.wait_for_selector("#materials button")
+    p.click("#joints summary")
+    p.wait_for_selector("#risks")
+    assert p.locator("#materials").is_hidden()
+    p.click("#joints summary")
+    p.wait_for_selector("#risks", state="hidden")
+    assert p.locator("#layer").input_value() == str(lagen)
     p.click("#about")
     with tempfile.TemporaryDirectory() as d:
         for id, name in [("csv", "pick-a-brick.csv"), ("ldr", "ibiza.ldr")]:
