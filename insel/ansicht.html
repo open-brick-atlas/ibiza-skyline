@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e7">
-<title>Ibiza · Open Brick Atlas</title>
+<title>Eivissa · Ibiza · Open Brick Atlas</title>
+<meta name="description" content="Eivissa als drehbares Modell aus Klemmbausteinen. Erkunde die Küstenlinie, das Relief, neun Bauwerke und die einzelnen Bauschritte.">
+<meta property="og:title" content="Eivissa · Open Brick Atlas">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://open-brick-atlas.github.io/ibiza-skyline/">
+<meta property="og:image" content="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg">
+<meta property="og:image:alt" content="Die Insel Eivissa aus Klemmbausteinen mit dunkelblauem Küstensaum und weißem Schriftzug.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2319325a'/%3E%3Cpath fill='%23fff' d='M9 6h14v4H13v4h10v4H13v4h10v4H9Z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#163437;--sea:#126b69;--hot:#b84424;--line:#cfcabc;--muted:#596761;--paper:#f6f1e7;--glass:#fffdf6e8;--edge:clamp(18px,3.8vw,82px);--serif:Georgia,'Times New Roman',serif}
@@ -29,7 +36,7 @@ main{display:grid;grid-template-columns:clamp(262px,23vw,370px) minmax(0,1fr);gr
 .intro{padding-top:clamp(30px,5vh,68px)}
 .eyebrow{color:var(--hot);margin:0}
 h1,h2,p{margin:0}
-h1{font:normal clamp(78px,7vw,125px)/1 var(--serif);letter-spacing:-.06em;margin:.07em 0 .11em}
+h1{font:normal clamp(70px,6.6vw,112px)/1 var(--serif);letter-spacing:-.06em;margin:.07em 0 .11em}
 #facts{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
 #explore{grid-area:2/1;padding:clamp(18px,3.8vh,46px) 0;display:flex;flex-direction:column}
 #explore h2,dialog h2{font:normal 29px/1.15 var(--serif);letter-spacing:-.03em}
@@ -48,8 +55,7 @@ h1{font:normal clamp(78px,7vw,125px)/1 var(--serif);letter-spacing:-.06em;margin
 #viewer{grid-area:1/2/3/3;min-width:0;display:flex;flex-direction:column;align-self:start}
 #stage{height:clamp(490px,calc(100svh - 190px),1080px);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse closest-side,#fffdf6,transparent 150%)}
 #stage:before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(#9b896e38 .7px,transparent 1px) center / 24px 24px;mask-image:radial-gradient(ellipse,#000 20%,transparent 75%)}
-#shadow{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;z-index:-2;background:#43321e55}
-#shade{position:absolute;inset:0;z-index:-1;filter:blur(15px);pointer-events:none}
+#shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1;filter:blur(9px);pointer-events:none}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #stage canvas:focus-visible{outline-offset:-4px}
@@ -106,7 +112,7 @@ dialog button{font-size:25px;min-width:44px}
  main{display:flex;flex-direction:column}
  .intro{padding-top:22px;display:grid;grid-template-columns:1fr auto;align-items:center}
  .intro .eyebrow{grid-column:1/-1}
- h1{font-size:clamp(50px,10vw,76px);margin-bottom:0}
+ h1{font-size:clamp(45px,11vw,76px);margin-bottom:0}
  #facts{text-align:right;font-size:13px;max-width:190px}
  #coast{left:var(--edge);top:9px;padding:0 11px}#coast:not([hidden])~#detail{top:59px}
  #stage{height:clamp(385px,min(100vw,57svh),660px);margin-inline:calc(-1 * var(--edge))}
@@ -140,7 +146,7 @@ dialog button{font-size:25px;min-width:44px}
 }
 @media(max-width:370px){
  #coast small{display:none}#scale{bottom:62px}#tools{right:50%;transform:translateX(50%)}
- #facts{max-width:132px}
+ #facts{max-width:124px}
 }
 @media(prefers-reduced-motion:no-preference){button,.pin span{transition:background .16s,color .16s}}
 #build{margin:0 0 15px;border-top:1px solid var(--line);font-size:14px}
@@ -158,7 +164,7 @@ dialog button{font-size:25px;min-width:44px}
 #materials small{font-size:12px;color:var(--muted)}
 #downloads{display:flex;gap:18px;flex-wrap:wrap}
 #downloads a{font-size:14px;font-weight:600}
-@media(max-width:540px){#materials{grid-template-columns:1fr 1fr}#materials button{padding:6px;font-size:12px}#build section{gap:4px}#build summary small{display:none}}
+@media(max-width:540px){#materials{grid-template-columns:1fr 1fr}#materials button{padding:6px;font-size:12px;line-height:1.35}#materials small{display:block;font-size:11px}#build section{gap:4px}#build summary small{display:none}}
 </style>
 </head>
 <body>
@@ -171,8 +177,8 @@ dialog button{font-size:25px;min-width:44px}
 </header>
 <main>
   <section class="intro">
-    <p class="eyebrow">Mittelmeer &nbsp; / &nbsp; Balearen</p>
-    <h1>Ibiza</h1>
+    <p class="eyebrow">Balearen &nbsp; / &nbsp; Ibiza</p>
+    <h1>Eivissa</h1>
     <p id="facts"></p>
   </section>
   <section id="explore" aria-labelledby="heading">
@@ -186,7 +192,7 @@ dialog button{font-size:25px;min-width:44px}
   </section>
   <section id="viewer" aria-label="Interaktives Inselmodell">
     <div id="stage">
-      <div id="shade"><div id="shadow"></div></div>
+      <svg id="shade" aria-hidden="true"><path id="shadow" fill="#43321e" fill-opacity=".32"/></svg>
       <canvas tabindex="0" aria-label="Dreidimensionales Inselmodell. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Pos1 zum Zurücksetzen." id="model"></canvas>
       <svg id="coastline" aria-hidden="true" hidden>
         <g fill="none" stroke-linejoin="round" id="outline">
@@ -227,7 +233,7 @@ dialog button{font-size:25px;min-width:44px}
       <p id="count" aria-live="polite"></p>
     </div>
     <details id="build">
-      <summary>Bauschritte und Teile <small>Aktuelle Platten farbig anzeigen</small></summary>
+      <summary>Bauschritte und Teile <small>Aktuelle Teile farbig anzeigen</small></summary>
       <section aria-label="Bauschritte">
         <output id="stepNo" for="step"></output>
         <button id="backward" aria-label="Voriger Bauschritt">−</button>
@@ -236,7 +242,7 @@ dialog button{font-size:25px;min-width:44px}
       </section>
       <p id="buildhint"></p>
       <ul id="materials"></ul>
-      <p>Frühere Schritte erscheinen grau. Tippe auf eine Position in der Liste, um die Platte heranzuzoomen. Spalte und Reihe zählen ab 1 von der Nordwestecke der Grundfläche. Die beiden ersten Lagen auf einer ebenen, festen Unterlage ausrichten.</p>
+      <p>Frühere Schritte erscheinen grau. Tippe auf eine Position in der Liste, um das Teil heranzuzoomen. Die Maße nennen Breite und Tiefe in der Draufsicht. Spalte und Reihe zählen ab 1 von der Nordwestecke des Rasters. Die Grundschichten auf einer ebenen, festen Unterlage ausrichten.</p>
     </details>
   </section>
 </main>
@@ -244,14 +250,15 @@ dialog button{font-size:25px;min-width:44px}
 <dialog id="info" aria-labelledby="aboutTitle">
   <div class="row"><h2 id="aboutTitle">Über das Modell</h2><button id="close" aria-label="Schließen">×</button></div>
   <p id="dimensions"></p>
-  <p>Die Küste folgt dem Noppenraster. Kleine Buchten und schmale Landzungen können dabei verschwinden. „Küstenlinie“ legt die vereinfachten Umrisse aus OpenStreetMap über die Draufsicht. Vergrößere die Ansicht, um einzelne Küstenabschnitte zu vergleichen.</p>
+  <p>Der blaue Saum folgt der Küste im Noppenraster. Die glatten Fliesen bilden den Schriftzug EIVISSA. Kleine Buchten und schmale Landzungen können dabei verschwinden. „Küstenlinie“ legt die vereinfachten Umrisse aus OpenStreetMap über die Draufsicht. Vergrößere die Ansicht, um einzelne Küstenabschnitte zu vergleichen.</p>
   <p id="note"></p>
-  <p>Der Regler zeigt Schicht für Schicht, wie das Modell aufgebaut ist. Eine Schicht umfasst mehrere Bauschritte. Tippe auf eine Platte, um ihre Elementnummer und ihre Lage zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
+  <p>Der Regler zeigt Schicht für Schicht, wie das Modell aufgebaut ist. Eine Schicht umfasst mehrere Bauschritte. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
   <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht.</p>
+  <p>Gerenderte Ansichten im Web · <a href="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg" target="_blank" rel="noopener">Ganze Insel</a> · <a href="https://open-brick-atlas.github.io/ibiza-skyline/dalt-vila.jpg" target="_blank" rel="noopener">Dalt Vila</a></p>
   <p id="downloads"><a id="ldr" download="ibiza.ldr">LDraw-Modell</a><a id="csv" download="pick-a-brick.csv">Bedarf als CSV</a></p>
   <p>Die Teileliste ist ein Entwurf. Bestand und Lieferbarkeit vor einem Einkauf prüfen.</p>
   <hr><p class="small">Quellen</p><p id="source"></p>
-  <p><a href="https://github.com/open-brick-atlas/ibiza-skyline/tree/feature/inselrelief/insel" rel="noopener" target="_blank">Geodaten, Methoden und Prüfschritte</a></p>
+  <p><a href="https://github.com/open-brick-atlas/ibiza-skyline/tree/main/insel" rel="noopener" target="_blank">Geodaten, Methoden und Prüfschritte</a></p>
   <details><summary>Quellen der Bauwerke</summary><div id="refs"></div></details>
 </dialog>
 <script id="data" type="application/json">__MODELL__</script>
@@ -275,15 +282,18 @@ for(const place of places){
 }
 const stage = $('stage'), canvas = $('model'), layer = $('layer');
 const levels = [...new Set(parts.map(p=>p[2]+p[5]))].sort((a,b)=>a-b);
+const tiles=new Set(M.fliesen);
+const smooth=parts.map(p=>tiles.has(p[7]));
+const kind=(id,h)=>tiles.has(id)?'Fliese':h===1?'Platte':'Stein';
 const maxZ = levels.at(-1), count = n=>n.toLocaleString('de-DE'), clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const number=i=>String(i+1).padStart(2,'0'), rad=Math.PI/180;
 const rgb = hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const elevation=.4, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('facts').textContent=count(parts.length)+' Teile · '+W+' × '+D+' Noppen';
+$('facts').textContent=count(parts.length)+' Teile · '+M.mass.join(' × ')+' Noppen';
 $('credit').textContent=$('source').textContent=M.quelle;
 $('note').textContent=M.note||'';
 $('note').hidden=!M.note;
-$('dimensions').textContent='Eine Noppe entspricht in der Ebene etwa '+count(M.meter)+' Metern. Die Grundfläche von '+W+' × '+D+' Noppen umfasst rund '+count(Math.round(W*M.meter/1000))+' × '+count(Math.round(D*M.meter/1000))+' km. Die Maßstabsleiste gilt entlang der horizontalen Bildschirmachse.';
+$('dimensions').textContent='Eine Noppe entspricht in der Ebene etwa '+count(M.meter)+' Metern. Der Umriss des Modells misst bis zu '+M.mass.join(' × ')+' Noppen. Das entspricht etwa '+M.mass.map(n=>count(n*M.meter/1000)).join(' × ')+' km. Die Maßstabsleiste gilt entlang der horizontalen Bildschirmachse.';
 $('about').onclick=()=>$('info').showModal();
 $('close').onclick=()=>$('info').close();
 $('info').onclick=e=>{const d=$('info'),b=d.getBoundingClientRect();
@@ -291,6 +301,22 @@ $('info').onclick=e=>{const d=$('info'),b=d.getBoundingClientRect();
 
 // Immer nur die Noppen der freiliegenden Oberflächen zeichnen.
 const surface=new Int32Array(W*D), height=new Float32Array(W*D);
+// Jede zusammenhängende belegte Folge einer Reihe bildet einen Schattenstreifen.
+// Auch die ersten Teilschritte werfen nur dort Schatten, wo bereits etwas liegt.
+function footprint(){
+  const strips=[];
+  for(let y=0;y<D;y++){
+    let first=-1;
+    for(let x=0;x<=W;x++){
+      if(x<W&&surface[y*W+x]>=0){if(first<0)first=x}
+      else if(first>=0){
+        strips.push('M'+first+' '+y+'h'+(x-first)+'v1H'+first+'Z');
+        first=-1;
+      }
+    }
+  }
+  $('shadow').setAttribute('d',strips.join(''));
+}
 let visible=[], selected=-1, marks=true, request=0, motion;
 let manual=false;
 function slice(index,progress=null){
@@ -317,6 +343,7 @@ function slice(index,progress=null){
   $('count').textContent=count(visible.length)+' Teile bis hier';
   $('prev').disabled=index===1;$('next').disabled=index===levels.length;
   $('detail').hidden=true;
+  footprint();
   renderer.update();
   schedule();
 }
@@ -354,7 +381,7 @@ function webgl(gl){
     precision highp float;
     in vec3 pos, normal, albedo;
     uniform vec4 rotation;
-    uniform bool studs;
+    uniform int material;
     uniform highp sampler2D hills;
     out vec4 pixel;
     float heightAt(vec2 xy){
@@ -380,19 +407,19 @@ function webgl(gl){
           dist=dist*1.52+.08;
         }
       }
-      if(!studs&&N.z>.95){
+      if(material==0&&N.z>.95){
         vec2 uv=fract(pos.xy)-.5;
         float contact=1.-smoothstep(.25,.45,length(uv-vec2(.085,.06)));
         lighting*=1.-.28*contact;
       }
-      vec3 base=albedo*lighting+vec3(.011,.013,.017)+.16*shine+.038*rim;
+      vec3 base=albedo*lighting+vec3(.011,.013,.017)+(material==2?.25:.16)*shine+.038*rim;
       pixel=vec4(base*(1.-shadow),1.);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const uniform=name=>gl.getUniformLocation(program,name);
-  const rot=uniform('rotation'),center=uniform('target'),scale=uniform('scale'),studs=uniform('studs');
+  const rot=uniform('rotation'),center=uniform('target'),scale=uniform('scale'),material=uniform('material');
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -418,7 +445,7 @@ function webgl(gl){
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
       },
       draw(mode){
-        gl.bindVertexArray(vao);gl.uniform1i(studs,mode);
+        gl.bindVertexArray(vao);gl.uniform1i(material,mode);
         gl.drawArraysInstanced(gl.TRIANGLES,0,vertices.length/9,qty);
       }
     };
@@ -447,21 +474,21 @@ function webgl(gl){
     quad(button,ring(i,.3,.19,1),ring(j,.3,.19,1),ring(j,.274,.22,1),ring(i,.274,.22,1));
     button.push(...ring(0,0,.22,2),...ring(i,.274,.22,2),...ring(j,.274,.22,2));
   }
-  const boxes=mesh(block), knobs=mesh(button);
+  const boxes=mesh(block), knobs=mesh(button), flat=mesh(block);
   let allButtons,filtered=false;
   return {
     update(){
       gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,W,D,0,gl.RED,gl.FLOAT,height);
-      const blocks=[],buttons=[];
+      const blocks=[],buttons=[],faces=[];
       for(const i of visible){
         const [x,y,z,w,d,h]=parts[i];
-        blocks.push(x,y,z*elevation,w,d,h*elevation,...colors[i]);
+        (smooth[i]?faces:blocks).push(x,y,z*elevation,w,d,h*elevation,...colors[i]);
       }
       surface.forEach((i,k)=>{
-        if(i>=0)buttons.push(k%W+.5,Math.floor(k/W)+.5,height[k],1,1,1,...colors[i]);
+        if(i>=0&&!smooth[i])buttons.push(k%W+.5,Math.floor(k/W)+.5,height[k],1,1,1,...colors[i]);
       });
       allButtons=new Float32Array(buttons);filtered=false;
-      boxes.update(blocks);knobs.update(allButtons);
+      boxes.update(blocks);flat.update(faces);knobs.update(allButtons);
     },
     draw(v){
       gl.viewport(0,0,canvas.width,canvas.height);
@@ -481,7 +508,7 @@ function webgl(gl){
       }else if(filtered){
         knobs.update(allButtons);filtered=false;
       }
-      boxes.draw(0);knobs.draw(1);
+      boxes.draw(0);flat.draw(2);knobs.draw(1);
     }
   };
 }
@@ -507,15 +534,18 @@ function painter(ctx){
       const a=v.s>0?x+w:x,b=v.c>0?y+d:y;
       face(a,y,a,y+d,v.s>0?.6:.84);face(x,b,x+w,b,v.c>0?.7:.8);
       polygon([v.at(x,y,top),v.at(x+w,y,top),v.at(x+w,y+d,top),v.at(x,y+d,top)],shade(1));
-    }
-    for(const [tone,offset] of [[.62,.02],[1.09,.21]]){
-      surface.forEach((i,k)=>{
-        if(i<0)return;
-        const [x,y]=v.at(k%W+.5,Math.floor(k/W)+.5,height[k]+offset);
-        if(x<0||x>v.w||y<0||y>v.h)return;
-        ctx.beginPath();ctx.ellipse(x,y,.30*v.k,.30*v.k*v.u,0,0,2*Math.PI);
-        ctx.fillStyle='rgb('+colors[i].map(c=>Math.round(c*tone*255)).join(',')+')';ctx.fill();
-      });
+      if(smooth[i])continue;
+      // Noppen zusammen mit dem zugehörigen Teil malen. Höhere Vorderkanten
+      // können sie dadurch verdecken, glatte Fliesen bleiben durchgängig glatt.
+      for(const [tone,offset] of [[.62,.02],[1.09,.21]]){
+        ctx.fillStyle=shade(tone);
+        for(let b=y;b<y+d;b++)for(let a=x;a<x+w;a++){
+          if(surface[b*W+a]!==i)continue;
+          const [sx,sy]=v.at(a+.5,b+.5,top+offset);
+          if(sx< -v.k||sx>v.w+v.k||sy< -v.k||sy>v.h+v.k)continue;
+          ctx.beginPath();ctx.ellipse(sx,sy,.30*v.k,.30*v.k*v.u,0,0,2*Math.PI);ctx.fill();
+        }
+      }
     }
   }};
 }
@@ -523,13 +553,24 @@ function painter(ctx){
 const colors=parts.map(p=>rgb(p[6]));
 const gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
 const renderer=gl?webgl(gl):painter(canvas.getContext('2d'));
-const start=()=>({a:23,e:43,x:W/2,y:D/2,z:maxZ*elevation*.34,zoom:1});
+const start=()=>({a:18,e:47,x:W/2,y:D/2,z:maxZ*elevation*.34,zoom:1});
+// Das ganze Modell einpassen, unabhängig von der aktuell ausgewählten Schicht.
+// Die freien Ecken des geografischen Rasters brauchen keinen Bildrand.
+const bounds=parts.map(([x,y,z,w,d,h])=>[
+  x+w/2-W/2,y+d/2-D/2,(z+h/2)*elevation+.11-maxZ*elevation*.34,
+  w/2,d/2,h*elevation/2+.11
+]);
 let view=start(), projection;
 function project(){
   const {a,e,x,y,z,zoom}=view,c=Math.cos(a*rad),s=Math.sin(a*rad),u=Math.sin(e*rad),t=Math.cos(e*rad);
   const w=stage.clientWidth,h=stage.clientHeight;
-  const spanX=Math.abs(c)*W+Math.abs(s)*D,spanY=(Math.abs(s)*W+Math.abs(c)*D)*u+maxZ*elevation*t;
-  const k=zoom*Math.min((w-26)/spanX,(h-100)/spanY);
+  let rx=0,ry=0;
+  const ac=Math.abs(c),as=Math.abs(s);
+  for(const [a,b,z,dx,dy,dz] of bounds){
+    rx=Math.max(rx,Math.abs(a*c-b*s)+dx*ac+dy*as);
+    ry=Math.max(ry,Math.abs((a*s+b*c)*u-z*t)+(dx*as+dy*ac)*u+dz*t);
+  }
+  const k=zoom*Math.min((w-30)/(2*rx),(h-126)/(2*ry));
   return {w,h,x,y,z,c,s,u,t,k,at:(X,Y,Z)=>[
     w/2+((X-x)*c-(Y-y)*s)*k,
     h/2+(((X-x)*s+(Y-y)*c)*u-(Z-z)*t)*k
@@ -553,7 +594,7 @@ function render(now){
     // Identische Noppenkoordinaten, gleicher Maßstab und derselbe Ursprung wie im Modell.
     $('outline').setAttribute('transform','matrix('+[v.k,0,0,v.k,left,top].join(' ')+')');
   }
-  $('shadow').style.transform='matrix('+[W*v.c*v.k,W*v.s*v.u*v.k,-D*v.s*v.k,D*v.c*v.u*v.k,left+6,top+9].join(',')+')';
+  $('shadow').setAttribute('transform','matrix('+[v.c*v.k,v.s*v.u*v.k,-v.s*v.k,v.c*v.u*v.k,left+4,top+7].join(' ')+')');
   const bearing=Math.atan2(v.s,v.c*v.u);
   $('needle').setAttribute('transform','rotate('+(bearing/rad)+' 32 32)');
   $('north').setAttribute('x',32+22*Math.sin(bearing));
@@ -665,23 +706,46 @@ function positionPins(v){
   }
 }
 
-// Einen Punkt der sichtbaren Oberfläche entlang der Blickrichtung bestimmen.
+// Blickstrahl gegen die sichtbaren Quader und Noppen schneiden. Auch eine
+// seitlich angetippte Lage gehört zum getroffenen Teil und nicht zum Dach.
 function inspect(px,py){
-  const v=projection,dx=(px-v.w/2)/v.k,dy=(py-v.h/2)/v.k;
   $('detail').hidden=true;
-  for(let z=levels[layer.value-1];z>=1;z--){
-    const f=(dy+(z*elevation-v.z)*v.t)/v.u;
-    const x=Math.floor(v.x+v.c*dx+v.s*f),y=Math.floor(v.y-v.s*dx+v.c*f);
-    if(x<0||x>=W||y<0||y>=D)continue;
-    const i=surface[y*W+x];
-    if(i<0)continue;
-    const [,,base,w,d,h,,id]=parts[i];
-    if(base+h<z)continue;
-    $('piece').textContent=(h===1?'Platte ':'Stein ')+Math.min(w,d)+' × '+Math.max(w,d)+' · '+id;
-    const step=M.schritte?.[i];
-    $('dims').textContent='Schicht '+(levels.indexOf(base+h)+1)+(step?' · Schritt '+step:' · Oberkante '+(base+h)+' Platten');
-    $('detail').hidden=false;return;
+  const v=projection,dx=(px-v.w/2)/v.k,dy=(py-v.h/2)/v.k/v.u;
+  const origin=[v.x+v.c*dx+v.s*dy,v.y-v.s*dx+v.c*dy,v.z];
+  const direction=[v.s*v.t,v.c*v.t,v.u];
+  let hit=-1,front=-Infinity;
+  for(const i of visible){
+    const [x,y,z,w,d,h]=parts[i],lo=[x,y,z*elevation],hi=[x+w,y+d,(z+h)*elevation];
+    let near=-Infinity,far=Infinity;
+    for(let a=0;a<3;a++){
+      if(Math.abs(direction[a])<1e-8){
+        if(origin[a]<lo[a]||origin[a]>hi[a]){far=-Infinity;break}
+      }else{
+        const t0=(lo[a]-origin[a])/direction[a],t1=(hi[a]-origin[a])/direction[a];
+        near=Math.max(near,Math.min(t0,t1));far=Math.min(far,Math.max(t0,t1));
+      }
+    }
+    if(far>=near&&far>front){hit=i;front=far}
   }
+  const [rx,ry,rz]=direction,radial=rx*rx+ry*ry;
+  surface.forEach((i,k)=>{
+    if(i<0||smooth[i])return;
+    const dx=origin[0]-k%W-.5,dy=origin[1]-Math.floor(k/W)-.5;
+    const b=dx*rx+dy*ry,c=dx*dx+dy*dy-.3*.3,det=b*b-radial*c;
+    let near=(height[k]-v.z)/rz,far=(height[k]+.22-v.z)/rz;
+    if(far<=front||det<0)return;
+    if(radial<1e-8){if(c>0)return}
+    else{
+      near=Math.max(near,(-b-Math.sqrt(det))/radial);
+      far=Math.min(far,(-b+Math.sqrt(det))/radial);
+    }
+    if(far>=near&&far>front){hit=i;front=far}
+  });
+  if(hit<0)return;
+  const [,,base,w,d,h,,id]=parts[hit],step=M.schritte[hit];
+  $('piece').textContent=kind(id,h)+' '+Math.min(w,d)+' × '+Math.max(w,d)+' · '+id;
+  $('dims').textContent='Schicht '+(levels.indexOf(base+h)+1)+' · Schritt '+step;
+  $('detail').hidden=false;
 }
 $('detail').onclick=()=>$('detail').hidden=true;
 $('all').onclick=$('home').onclick=reset;
@@ -746,11 +810,13 @@ function leaveBuild(){
 function assemble(s){
   s=clamp(s,1,nSteps);step.value=s;
   const rows=parts.filter((p,i)=>M.schritte[i]===s);
-  const ceiling=rows[0][2]+rows[0][5];
+  const ceiling=Math.max(...rows.map(p=>p[2]+p[5]));
   $('layers').hidden=true;$('marks').disabled=true;
   $('stepNo').textContent=s+' / '+nSteps;
   $('backward').disabled=s===1;$('forward').disabled=s===nSteps;
-  $('buildhint').textContent='Schicht '+ceiling+' · '+rows.length+(rows.length===1?' neue Platte':' neue Platten');
+  const flat=rows.filter(p=>tiles.has(p[7])).length;
+  $('buildhint').textContent='Schicht '+(levels.indexOf(ceiling)+1)+' · '+rows.length+(rows.length===1?' neues Teil':' neue Teile')+
+    (flat?' · Schriftzug EIVISSA · '+flat+(flat===1?' Fliese':' Fliesen'):ceiling<=M.basis?' · Sockel':'');
   $('materials').replaceChildren();
   select(-1);shore(false);
   slice(levels.indexOf(ceiling)+1,s);
@@ -759,7 +825,7 @@ function assemble(s){
     const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('i');
     c.style.backgroundColor=col;
     const desc=document.createElement('span'),txt=document.createElement('small');
-    desc.append(w+' × '+d+' · '+eid,document.createElement('br'));
+    desc.append(kind(eid,h)+' '+w+' × '+d+' · '+eid,document.createElement('br'));
     txt.textContent='Spalte '+(x+1)+' · Reihe '+(y+1);
     desc.append(txt);b.append(c,desc);
     b.setAttribute('aria-pressed','false');

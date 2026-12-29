@@ -1,4 +1,4 @@
-# Ibiza vom Küstenpolygon bis zur Platte
+# Eivissa vom Küstenpolygon bis zur Platte
 
 [Projektübersicht](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv)
 
@@ -40,22 +40,32 @@ Die [Ortsdatei](daten/orte.json) enthält für jedes Bauwerk Koordinaten, Links 
 | Punta des Moscarter | Auf zwei mal zwei Noppen laufen die schwarzen Bänder des [Leuchtturms](https://www.farsdebalears.com/es/faro/faro-del-moscarter?language_content_entity=es) um den weißen Schaft. |
 | Santa Eulària | Der steinfarbene Wehrturm steht neben dem weißen Kirchenbau am Puig de Missa. |
 
+## Wasserband und Name
+
+Das geografische Raster misst 112 × 88 Noppen. Der gebaute Sockel benötigt davon maximal 108 × 87 Noppen. [kueste.py](kueste.py) nimmt alle Zellen auf, deren Mitte höchstens vier Noppen von der nächsten Landzellenmitte entfernt liegt. Die Abstände werden euklidisch gemessen. In engen Buchten und zwischen den Inseln vereinigen sich die Wasserflächen. Die Landmaske bleibt unverändert.
+
+Der Umriss umfasst mit Land 4.952 Zellen. Die Tafel im Südwesten ergänzt 130 Zellen, zwei kleine eingeschlossene Lücken weitere vier. So entstehen zwei deckungsgleiche Lagen zu je 5.086 Noppen. In Schicht 3 setzen die Schritte 32 bis 36 den Schriftzug **EIVISSA** aus 33 weißen und 45 dunkelblauen Fliesen. Die Tafel misst 29 × 7 Noppen und belegt ausschließlich Wasser. Die glatten Fliesen haben keine Noppen, daher darf auf ihnen kein weiteres Teil stehen.
+
 ## Konstruktion und Kontrollen
 
-Der [Katalog](daten/katalog.json) enthält 108 rechteckige Platten in den ausgewählten Farben aus dem [Juister Bauplan](https://github.com/uwarring82/juist-skyline/blob/9a4cb840a389f5b3b75b27d027a20f4d448fc126/quelle/plan.json). Im Modell sind 64 davon verbaut. Das Modell verwendet keine speziellen Formteile. Der kompakte Plan listet je Platte Elementnummer, x, y, Breite, Tiefe und Oberkante in Plattenhöhen. Alle Noppen der rechteckigen Fläche gehören zum Teil.
+Aus dem [Juister Bauplan](https://github.com/uwarring82/juist-skyline/blob/9a4cb840a389f5b3b75b27d027a20f4d448fc126/quelle/plan.json) stammen die [Platten](daten/katalog.json) und [Fliesen](daten/fliesen.json). Im Modell sind 73 Plattensorten und sieben Fliesensorten verbaut. Der kompakte Plan listet je Teil Elementnummer, x, y, Breite, Tiefe und Oberkante in Plattenhöhen.
 
-1. [belegung.py](belegung.py) vergleicht acht Laufrichtungen und unterschiedliche Gewichtungen des Fugenversatzes. Die unterste Lage enthält 77 Platten 8 × 16, darüber verbinden 213 dunkelblaue Platten die Grundfläche. Der Noppenkontaktgraph ist ab der zweiten Lage zusammenhängend.
+1. [sockel.py](sockel.py) verlegt zuerst große dunkelblaue Rechtecke. Bei getrennten Gruppen erzwingt die obere Lage überbrückende Platten. Die Kombination aus 230 und 250 Platten ergibt einen zusammenhängenden Noppenkontaktgraphen. Von 1.643 Fugenabschnitten der unteren Lage liegen 232 direkt unter einer weiteren Fuge. Für das Relief vergleicht [belegung.py](belegung.py) acht Laufrichtungen und unterschiedliche Gewichtungen des Fugenversatzes.
 2. [steg.py](steg.py) untersucht schmale Streifen in beiden Richtungen. Verdeckte sandfarbene Innenzellen können angrenzende Farben annehmen. Die dynamische Programmierung gewichtet eine zusätzliche Platte mit acht Punkten und eine durchlaufende Fuge mit drei. Sie akzeptiert nur Verbesserungen ohne Mehrteile. Alle sichtbaren Deckfarben und die Geländeform bleiben erhalten. Verdeckte Deckflächen können an seitlichen Stufenkanten farbig sichtbar sein.
-3. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/47fceff7d874f90c299e91e2c82eb8f9a1c878c8) fasst lückenlose Rechtecke zusammen und erzeugt LDraw und Bestellliste. Pro Lage werden räumlich sortierte Gruppen mit höchstens 16 Teilen gesetzt. Die Schritte bleiben ein digitaler Entwurf. Die ersten Platten müssen lose auf einer festen, passenden Unterlage ausgerichtet werden.
-4. Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt alle **29 grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Die erste fehlt in Schritt 52. Ein zweiter Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge.
+3. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/47fceff7d874f90c299e91e2c82eb8f9a1c878c8) sucht unter den 3.753 Platten nach lückenlosen, zusammenlegbaren Rechtecken. Derzeit gibt es im Katalog keinen weiteren direkten Ersatz. Die 78 Fliesen sind von dieser Suche ausgenommen. LDraw und Bestellliste enthalten alle 3.831 Teile. Pro Lage werden räumlich sortierte Gruppen mit höchstens 16 Teilen gesetzt. Die Schritte bleiben ein digitaler Entwurf. Die ersten Platten müssen lose auf einer festen, passenden Unterlage ausgerichtet werden.
+4. Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt alle **36 grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Die erste fehlt in Schritt 45. Ein zweiter Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge.
 
 | Vergleich bei identischer Oberfläche | Vor Streifensuche | Mit Streifensuche |
 |---|---:|---:|
-| Platten | 4.091 | 3.567 |
-| Überbrückte Fugenabschnitte | 7.885 | 8.235 |
-| Übereinanderliegende Fugenabschnitte | 2.595 | 2.156 |
+| Teile einschließlich Fliesen | 4.375 | 3.831 |
+| Überbrückte Fugenabschnitte | 7.711 | 8.056 |
+| Übereinanderliegende Fugenabschnitte | 2.962 | 2.470 |
 
-Gezählt werden Kanten der Länge einer Noppe zwischen zwei verschiedenen unteren Teilen, sofern beide angrenzenden Noppen auch in der nächsten Lage belegt sind. Die Anzahl ist ein geometrisches Indiz. Ein globales Optimum und die mechanische Festigkeit sind offen. 1.029 Einzelplatten 1 × 1 bleiben im Entwurf. Vor einer tatsächlichen Bestellung insbesondere schmale Türme, Steifigkeit der Grundfläche, Teilung für den Transport und die Verfügbarkeit des historischen Teilekatalogs prüfen.
+Gezählt werden Kanten der Länge einer Noppe zwischen zwei verschiedenen unteren Teilen, sofern beide angrenzenden Noppen auch in der nächsten Lage belegt sind. Die Anzahl ist ein geometrisches Indiz. Ein globales Optimum und die mechanische Festigkeit sind offen. 1.091 Einzelplatten 1 × 1 bleiben im Entwurf. Vor einer tatsächlichen Bestellung insbesondere schmale Türme, Steifigkeit der Grundfläche, Teilung für den Transport und die Verfügbarkeit des historischen Teilekatalogs prüfen.
+
+## 3D-Ansicht
+
+Die [öffentliche Seite](https://open-brick-atlas.github.io/ibiza-skyline/) enthält Modell und Downloads direkt in der HTML-Datei. [ansicht_test.py](ansicht_test.py) prüft in Chromium die Darstellung mit und ohne WebGL, die Auswahl einer Fliese, die Materiallisten und die exportierten Dateien. Nach erfolgreichen Tests auf `main` veröffentlicht GitHub Actions die geprüfte Ausgabe. Die [Versionsdatei](https://open-brick-atlas.github.io/ibiza-skyline/version.txt) nennt den zugehörigen Commit.
 
 ## Reproduktion
 
@@ -79,8 +89,8 @@ git diff --exit-code -- insel/daten
 Die beiden Bilder sind in Blender 4.3 aus den tatsächlichen Teilen mit nominalen Außenmaßen und sichtbaren Noppen gerendert. Innenrohre und Prägungen entfallen. Die kleineren JPEGs im Repository sind für die Vorschau komprimiert.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Ibiza-Relief.png
-blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Ibiza-Dalt-Vila.png --breite 1800 --samples 48 --winkel 33 --azimut 17 --ausschnitt 55.2 68 35
+blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Eivissa-Relief.png
+blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Eivissa-Dalt-Vila.png --breite 1800 --samples 48 --winkel 29 --azimut -28 --ausschnitt 57 62 20
 ```
 
 ## Rechte und Herkunft

@@ -8,6 +8,7 @@ from pathlib import Path
 from bauwerke import BAUTEN
 from belegung import belegen
 from steg import streifen
+from kueste import FLIESEN, NAME, RADIUS, schild, sockelflaeche
 
 HIER = Path(__file__).resolve().parent
 DATEN = HIER / "daten"
@@ -45,15 +46,23 @@ OSM = lade("osm")
 DSM = lade("dsm")
 META = OSM["meta"]
 B, T = META["breite"], META["tiefe"]
-KATALOG = lade("katalog")
+KATALOG = lade("katalog") | FLIESEN
 FARBEN = bestand.lesen(Path(skyline.__file__).with_name("ldrawfarben.json"))
 FORMEN = {
     k: [
         (eid, *map(int, name.split(" ")[1::2]))
         for eid, (name, f, _, _) in KATALOG.items()
-        if f == farbe
+        if f == farbe and eid not in FLIESEN
     ]
     for k, farbe in PALETTE.items()
+}
+MOSAIK = {
+    k: [
+        (eid, 1, int(name.split()[3]))
+        for eid, (name, f, _, _) in FLIESEN.items()
+        if f == PALETTE[k]
+    ]
+    for k in ("W", "M")
 }
 ZELLEN = [(x, y) for y in range(T) for x in range(B)]
 BASIS = 2
@@ -94,16 +103,35 @@ def relief():
     return boden
 
 
+def unterbau(boden):
+    from sockel import grundlagen
+
+    feld = sockelflaeche(boden)
+    if not feld <= set(ZELLEN):
+        raise ValueError("Die Küste braucht einen größeren Ausschnitt")
+    platten = grundlagen(feld, FORMEN)
+    if len(platten) != BASIS:
+        raise ValueError("Falsche Lagenzahl am Sockel")
+    return platten
+
+
 def gestalte():
     boden = relief()
-    lagen = [
-        ("Grundplatte", dict.fromkeys(ZELLEN, "A")),
-        ("Mittelmeer", dict.fromkeys(ZELLEN, "M")),
-    ]
+    farbcode = {name: k for k, name in PALETTE.items()}
+    lagen = []
+    for z, teile in enumerate(unterbau(boden), 1):
+        punkte = {
+            (i, j): farbcode[KATALOG[eid][1]]
+            for eid, x, y, b, t in teile
+            for i in range(x, x + b)
+            for j in range(y, y + t)
+        }
+        lagen.append(("Mittelmeer" if z == BASIS else "Küstensockel", punkte))
     for z in range(1, max(boden.values()) + 1):
         feld = {p: (oberflaeche(*p) if h == z else "T") for p, h in boden.items() if h >= z}
         lagen.append((f"Relief · ab {(z - 1) * STUFE} m", feld))
 
+    lagen[BASIS][1].update(schild())
     pos = lade("positionen")
     orte = lade("orte")
     sockel = set()
@@ -171,12 +199,30 @@ def fusion(teile):
         teile = [t for j, t in enumerate(teile) if j not in entfernen] + neu
 
 
+def raster(feld):
+    return ["".join(feld.get((x, y), ".") for x in range(B)) for y in range(T)]
+
+
 def baue(lagen, optimieren=True):
     darunter, seiten, teile = [], [], {}
     boden = relief()
+    start = unterbau(boden)
+    tafel = schild()
+
+    def schritte(gruppe, name, z):
+        for offset in range(0, len(gruppe), 16):
+            charge = gruppe[offset : offset + 16]
+            for eid, *_ in charge:
+                teile[eid] = KATALOG[eid]
+            seiten.append({"s": len(seiten) + 1, "name": name, "items": [[*p, z] for p in charge]})
+
     for z, (name, feld) in enumerate(lagen, 1):
-        raster = ["".join(feld.get((x, y), ".") for x in range(B)) for y in range(T)]
-        platten = fusion(belegen(raster, FORMEN, darunter))
+        if z == BASIS + 1:
+            # Glatte Fliesen bilden eine eigene Gruppe auf Höhe der ersten Landplatte.
+            mosaik = belegen(raster(tafel), MOSAIK, darunter)
+            schritte(mosaik, NAME, z)
+            feld = {p: c for p, c in feld.items() if p not in tafel}
+        platten = start[z - 1] if z <= BASIS else fusion(belegen(raster(feld), FORMEN, darunter))
         if optimieren and z > BASIS:
             gedeckt = lagen[z][1] if z < len(lagen) else {}
             fix = {
@@ -186,18 +232,17 @@ def baue(lagen, optimieren=True):
             }
             platten = fusion(streifen(platten, fix, darunter, FORMEN))
         darunter = sorted(platten, key=lambda a: (a[2] // 12, a[1] // 16, a[2], a[1]))
-        for offset in range(0, len(darunter), 16):
-            charge = darunter[offset : offset + 16]
-            for eid, *_ in charge:
-                teile[eid] = KATALOG[eid]
-            seiten.append({"s": len(seiten) + 1, "name": name, "items": [[*p, z] for p in charge]})
+        schritte(darunter, name, z)
     return {"pages": seiten, "parts": teile}
 
 
 def vorschau(plan, orte):
     dateien = export(plan)
     return {
-        "name": "Ibiza",
+        "name": "Eivissa",
+        "mass": [max(v) - min(v) + 1 for v in zip(*sockelflaeche(relief()))],
+        "basis": BASIS,
+        "fliesen": list(FLIESEN),
         "breite": B,
         "tiefe": T,
         "meter": META["meter"],
@@ -212,7 +257,8 @@ def vorschau(plan, orte):
         "orte": orte,
         "quelle": CREDIT,
         "kueste": lade("kueste"),
-        "note": "Eine Noppe entspricht 400 m. Die Höhen sind fünffach überhöht. "
+        "note": f"Das Wasserband ist {RADIUS} Noppen breit. Für den Schriftzug EIVISSA ist es im Südwesten erweitert. "
+        "Die Höhen sind fünffach überhöht. "
         "Die Bauwerke sind vergrößerte Symbole am jeweiligen Standort. "
         "Im Süden markieren blaugraue Platten die Salzbecken. "
         "Die dunklen und hellen Grüntöne zeigen unterschiedliche Waldanteile.",
@@ -227,10 +273,17 @@ def export(plan):
     """Der kompakte Plan braucht keine wiederholten Listen der Standardnoppen."""
     gesamt = bestand.summen(bestand.bedarf(plan))
     kopf = (
-        "0 Ibiza - Open Brick Atlas\n0 Name: ibiza.ldr\n0 !LDRAW_ORG Unofficial_Model\n"
+        "0 Eivissa (Ibiza) - Open Brick Atlas\n0 Name: ibiza.ldr\n0 !LDRAW_ORG Unofficial_Model\n"
         "0 // 400 m/stud, vertical exaggeration 5x, overscale landmarks\n0 // " + CREDIT + "\n"
     )
-    ldr = kopf + entwurf.ldraw(plan, FARBEN).split("\n", 1)[1]
+    # Das Toolset kennt für die Koordinaten nur rechteckige Platten und Steine.
+    # Die sieben flachen Fliesen haben dieselben Außenmaße und denselben Ursprung.
+    # Nur die Maßbezeichnung anpassen. LDraw-Dateiname und Farbe bleiben erhalten.
+    masse = dict(plan["parts"])
+    for eid in FLIESEN.keys() & masse.keys():
+        name, *rest = masse[eid]
+        masse[eid] = [name.replace("Tile ", "Plate ").removesuffix(" with Groove"), *rest]
+    ldr = kopf + entwurf.ldraw({**plan, "parts": masse}, FARBEN).split("\n", 1)[1]
     return {"plan.json": kompakt(plan), "ibiza.ldr": ldr, **bestand.bestellungen(gesamt)}
 
 

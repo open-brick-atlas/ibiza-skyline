@@ -1,12 +1,14 @@
 """Tests ohne externe Daten für die Belegung einer Insellage."""
 
-from functools import cache
 import unittest
+from functools import cache
 
 if __package__:
     from .belegung import belegen
+    from .sockel import grundlagen
 else:
     from belegung import belegen
+    from sockel import grundlagen
 
 
 def flaeche(x, y, b, t):
@@ -73,37 +75,56 @@ class BelegungTest(unittest.TestCase):
             [("a", 0, 0, 1, 2), ("a", 1, 0, 1, 2)],
         )
 
-    def test_grundplatte_mit_durchgehendem_verbund(self):
-        r = ["X" * 112] * 88
-        unten = belegen(r, {"X": [("Basis", 8, 16)]})
-        palette = {
-            "X": [
-                (f"{b}x{t}", b, t)
-                for b, laengen in [
-                    (1, [1, 2, 3, 4, 6, 8, 10]),
-                    (2, [2, 3, 4, 6, 8, 12]),
-                    (4, [4, 8, 12]),
-                    (6, [6, 8, 10]),
-                ]
-                for t in laengen
-            ]
-        }
-        oben = belegen(r, palette, unten)
-        self.pruefe(r, palette, oben)
-        self.assertEqual(len(unten), 77)
-        # Kanten nur bei direkter Überdeckung durch Noppen der jeweils anderen Lage.
-        raster = {z: i for i, (_, *masse) in enumerate(unten) for z in flaeche(*masse)}
-        graph = [set() for _ in unten + oben]
-        for j, (_, *masse) in enumerate(oben, len(unten)):
-            for z in flaeche(*masse):
-                graph[raster[z]].add(j)
-                graph[j].add(raster[z])
+    def pruefe_sockel(self, raster, masse, anzahl):
+        formen = {"M": [(f"{b}x{t}", b, t) for b, t in masse]}
+        feld = {(x, y) for y, z in enumerate(raster) for x, c in enumerate(z) if c == "M"}
+        lagen = grundlagen(feld, formen)
+        self.assertEqual(len(lagen), anzahl)
+        self.assertEqual(lagen, grundlagen(feld, {"M": formen["M"][::-1]}))
+        # Ein Kontakt im Graphen erfordert dieselbe Noppe in zwei Nachbarlagen.
+        unten, graph = {}, []
+        for lage in lagen:
+            self.pruefe(raster, formen, lage)
+            oben = {}
+            for _, *ort in lage:
+                j = len(graph)
+                graph.append(set())
+                for punkt in flaeche(*ort):
+                    oben[punkt] = j
+                    if punkt in unten:
+                        graph[unten[punkt]].add(j)
+                        graph[j].add(unten[punkt])
+            unten = oben
+
+            # Kein Katalogrechteck darf zwei oder mehr ganze Teile ersetzen.
+            for x, y in feld:
+                for w, h in masse:
+                    for b, t in {(w, h), (h, w)}:
+                        ziel = flaeche(x, y, b, t)
+                        teile = [flaeche(*ort) for _, *ort in lage if flaeche(*ort) <= ziel]
+                        self.assertFalse(len(teile) > 1 and set().union(*teile) == ziel)
         offen, besucht = {0}, set()
         while offen:
             k = offen.pop()
             besucht.add(k)
             offen.update(graph[k] - besucht)
         self.assertEqual(len(besucht), len(graph))
+
+    def test_kuestensockel_mit_buchten_und_aussparung(self):
+        self.pruefe_sockel(
+            [".MMM.", "MMMMM", "MM.MM", "MMMMM", ".MMM."],
+            [(1, 1), (1, 2), (2, 2), (1, 3), (2, 4), (1, 4)],
+            2,
+        )
+
+    def test_dritte_lage_an_dreiarmiger_engstelle(self):
+        # Bei einer maximalen Länge von zwei Noppen kann jede Lage nur einen
+        # der drei Arme mit der Mitte verbinden.
+        self.pruefe_sockel(["MMM", ".M."], [(1, 1), (1, 2)], 3)
+
+    def test_getrennte_sockelflaechen_werden_abgewiesen(self):
+        with self.assertRaisesRegex(ValueError, "zusammenhängender Sockel"):
+            grundlagen({(0, 0), (2, 0)}, {"M": [("a", 1, 1), ("b", 1, 2)]})
 
     def test_eingabefehler(self):
         for r, legende in [

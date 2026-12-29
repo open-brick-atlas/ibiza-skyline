@@ -24,6 +24,7 @@ from bauen import (
     verbund,
     vorschau,
 )
+from kueste import FLIESEN, NAME, schild
 from skyline.pruefung import pruefe_ldraw
 
 ORDNER = HIER / "modell"
@@ -46,9 +47,11 @@ def platten(plan):
             check(z in {oben, oben + 1} and z > 0, "Reihenfolge der Lagen")
             oben = z
             check(0 <= x < x + b <= B and 0 <= y < y + t <= T, "Außerhalb des Rasters")
+            art = "Tile" if nr in FLIESEN else "Plate"
             check(
                 KATALOG[nr] == plan["parts"][nr]
-                and KATALOG[nr][0] == f"Plate {min(b, t)} × {max(b, t)}",
+                and KATALOG[nr][0].removesuffix(" with Groove")
+                == f"{art} {min(b, t)} × {max(b, t)}",
                 "Teileform",
             )
             f = schichten.setdefault(z, {})
@@ -59,6 +62,10 @@ def platten(plan):
                 for j in range(y, y + t):
                     check((i, j) not in f, "Überlappung")
                     check(z == 1 or (i, j) in schichten[z - 1], "Freie Unterseite")
+                    check(
+                        z == 1 or nummern[schichten[z - 1][i, j]] not in FLIESEN,
+                        "Auf glatter Fliese",
+                    )
                     f[i, j] = id
     check(set(folge) == set(plan["parts"]), "Unbenutzte Teile")
     return schichten, nummern, folge
@@ -149,7 +156,7 @@ class Insel(unittest.TestCase):
                 lambda p: ((p[0] + i, p[1] + j) for i, j in [(0, 1), (0, -1), (1, 0), (-1, 0)]),
             )
         )
-        self.assertEqual(land, set(self.schichten[BASIS + 1]))
+        self.assertEqual(land, set(self.schichten[BASIS + 1]) - schild().keys())
         self.assertEqual(len(land), 3564)
         self.assertEqual(len(lade("kueste")), 4)
         for y in range(T):
@@ -178,11 +185,46 @@ class Insel(unittest.TestCase):
             self.assertLessEqual(math.hypot(u - o["x"], v - o["y"]), math.sqrt(0.5))
             self.assertGreaterEqual(len(o["quellen"]), 2)
 
+    def test_kuestensaum(self):
+        land = set(relief())
+        kreis = {
+            (x + i, y + j)
+            for x, y in land
+            for i in range(-4, 5)
+            for j in range(-4, 5)
+            if math.hypot(i, j) <= 4
+        }
+        tafel = {(i, j) for i in range(15, 44) for j in range(75, 82)}
+        self.assertTrue(land.isdisjoint(tafel))
+        umschlossen = {(9, 67), (24, 74), (25, 74), (26, 74)}
+        soll = kreis | tafel | umschlossen
+        self.assertEqual(len(soll), 5086)
+        for z in (1, 2):
+            self.assertEqual(self.schichten[z].keys(), soll)
+            self.assertEqual(
+                {KATALOG[self.nummern[k]][1] for k in self.schichten[z].values()}, {"Dark Blue"}
+            )
+        self.assertEqual(NAME, "EIVISSA")
+        fliesen = {
+            (z, p): KATALOG[self.nummern[k]][1]
+            for z, f in self.schichten.items()
+            for p, k in f.items()
+            if self.nummern[k] in FLIESEN
+        }
+        self.assertEqual(fliesen.keys(), {(3, p) for p in tafel})
+        self.assertEqual(Counter(fliesen.values()), {"White": 62, "Dark Blue": 141})
+        self.assertEqual(
+            [s["s"] for s in self.plan["pages"] if s["name"] == NAME], list(range(32, 37))
+        )
+
     def test_verbund_und_farbe(self):
         self.assertEqual(len(self.schichten), len(self.lagen))
         gepruefter_verband(self.schichten)
         result = verbund.analysiere(self.plan, KATALOG)
-        self.assertEqual(result["geprueft"], sum(self.bedarf.values()))
+        glatt = sum(self.bedarf[k] for k in FLIESEN)
+        self.assertEqual(glatt, 78)
+        self.assertEqual(result["uebersprungen"], glatt)
+        self.assertEqual(result["geprueft"], sum(self.bedarf.values()) - glatt)
         self.assertFalse(result["kandidaten"])
         boden = relief()
         for z, (_, lage) in enumerate(self.lagen, 1):
@@ -190,23 +232,26 @@ class Insel(unittest.TestCase):
             for p, farbe in lage.items():
                 nr = self.nummern[self.schichten[z][p]]
                 # Nur die verdeckten, beige geplanten Innenzellen dürfen anders gefärbt werden.
-                if z <= BASIS or z >= BASIS + boden[p] or farbe != "T":
+                if z <= BASIS or p not in boden or z >= BASIS + boden[p] or farbe != "T":
                     self.assertEqual(KATALOG[nr][1], PALETTE[farbe])
 
     def test_ldraw(self):
         ldr = (ORDNER / "ibiza.ldr").read_text(encoding="utf-8")
         geometrie(self.plan, ldr)
+        zeile = next(x for x in ldr.splitlines() if x.startswith("1 "))
+        felder = zeile.split()
+        felder[2] = str(int(felder[2]) + 20)
         with self.assertRaisesRegex(ValueError, "LDraw-Position"):
-            geometrie(self.plan, ldr.replace("1 71 140 -8 ", "1 71 160 -8 ", 1))
+            geometrie(self.plan, ldr.replace(zeile, " ".join(felder), 1))
 
     def test_csv_und_fehlen_einer_sorte(self):
         ist = bestand.importiere((ORDNER / "pick-a-brick.csv").read_text())
         self.assertEqual(ist, self.bedarf)
-        self.assertEqual((len(ist), sum(ist.values())), (64, 3567))
+        self.assertEqual((len(ist), sum(ist.values())), (80, 3831))
         self.assertFalse(bestand.abgleich(self.plan, ist))
-        self.assertEqual(ist.pop("346028"), 29)
+        self.assertEqual(ist.pop("346028"), 36)
         (diff,) = bestand.abgleich(self.plan, ist)
-        self.assertEqual((diff["element"], diff["fehlt"]), ("346028", 29))
+        self.assertEqual((diff["element"], diff["fehlt"]), ("346028", 36))
         self.assertEqual(
             diff["fehlt_ab"],
             next(s["s"] for s in self.plan["pages"] if any(p[0] == "346028" for p in s["items"])),
@@ -223,6 +268,11 @@ class Insel(unittest.TestCase):
         self.assertEqual(len(m["teile"]), len(m["schritte"]))
         self.assertEqual(Counter(t[-1] for t in m["teile"]), self.bedarf)
         self.assertEqual(len(m["orte"]), 9)
+        self.assertEqual(m["mass"], [108, 87])
+        self.assertEqual(m["name"], "Eivissa")
+        self.assertEqual(m["basis"], 2)
+        self.assertEqual(set(m["fliesen"]), set(FLIESEN))
+        self.assertEqual(max(m["schritte"]), 250)
 
     def test_optimierung(self):
         roh = baue(self.lagen, optimieren=False)

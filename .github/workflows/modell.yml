@@ -33,7 +33,7 @@ jobs:
           python3 insel/bauen.py ausgabe/insel
           python3 -m skyline abgleich --plan insel/modell/plan.json insel/modell/pick-a-brick.csv
           python3 -m skyline verbund --plan insel/modell/plan.json --katalog insel/daten/katalog.json --streng
-      - name: Ansicht, 233 Bauschritte und beide Downloads im Browser testen
+      - name: Ansicht, alle Bauschritte und beide Downloads im Browser testen
         run: |
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --only-shell chromium
@@ -49,3 +49,34 @@ jobs:
             insel/README.md
           if-no-files-found: error
           retention-days: 30
+      - name: Geprüfte Ansicht und Modelldateien für Pages zusammenstellen
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          mkdir _site
+          cp ausgabe/insel/Ibiza-Skyline.html _site/index.html
+          cp ausgabe/insel/{ibiza.ldr,pick-a-brick.csv,plan.json} _site/
+          cp insel/{ibiza,dalt-vila}.jpg _site/
+          git rev-parse HEAD > _site/version.txt
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          path: _site
+
+  pages:
+    needs: modell
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: 3D-Ansicht veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

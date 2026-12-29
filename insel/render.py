@@ -3,6 +3,7 @@
 blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- daten.json bild.png
 Eingabe in Noppen und Plattenhöhen. X nach Osten, Y nach Süden, Z nach oben.
 Je Teil [x, y, z, Breite, Tiefe, Höhe, "#rrggbb", Elementnummer].
+Das Feld „fliesen“ listet die Elementnummern ohne Noppen auf der Oberseite.
 """
 
 import argparse
@@ -64,21 +65,28 @@ def form(b, t, h):
     return mesh
 
 
-def relief(daten):
+def anordnung(daten):
     # Auf einem belegten Anschluss liegt die Noppe in der nächsten Platte.
     # Das Außenmodell spart diese Anschlüsse und sämtliche Innenrohre aus.
     x0, y0 = daten["breite"] / 2, daten["tiefe"] / 2
+    fliesen = set(daten.get("fliesen", []))
     darueber = {(i, j, z) for x, y, z, b, t, *_ in daten["teile"]
                 for i in range(x, x + b) for j in range(y, y + t)}
     gruppen = defaultdict(list)
-    for x, y, z, b, t, h, farbe, _ in daten["teile"]:
+    for x, y, z, b, t, h, farbe, eid in daten["teile"]:
         gruppen[farbe, b, t, h].append(((x + b / 2 - x0) * NOPPE, (y0 - y - t / 2) * NOPPE,
                                         (z + h / 2) * PLATTE))
+        if eid in fliesen:
+            continue
         for i in range(x, x + b):
             for j in range(y, y + t):
                 if (i, j, z + h) not in darueber:
                     gruppen[farbe, 0, 0, 0].append(((i + .5 - x0) * NOPPE, (y0 - j - .5) * NOPPE,
                                                     (z + h) * PLATTE + KOPF / 2))
+    return gruppen
+
+
+def relief(gruppen):
     # Nur eine Geometrie pro Form und Farbe anlegen und für alle Lagen instanzieren.
     farben = {farbe: material(farbe) for farbe in sorted({k[0] for k in gruppen})}
     for (farbe, b, t, h), orte in gruppen.items():
@@ -91,11 +99,28 @@ def relief(daten):
         objekt(geometrie.name, geometrie).parent = instanzen
 
 
-def studio(daten, args):
+def huelle(gruppen):
+    """Ecken aller Hüllquader einschließlich der tatsächlich sichtbaren Noppen."""
+    for (_, b, t, h), orte in gruppen.items():
+        if h:
+            dx, dy, dz = (b * NOPPE - SPALT) / 2, (t * NOPPE - SPALT) / 2, h * PLATTE / 2
+        else:
+            dx, dy, dz = RADIUS, RADIUS, KOPF / 2
+        for x, y, z in orte:
+            for i in (-dx, dx):
+                for j in (-dy, dy):
+                    for k in (-dz, dz):
+                        yield Vector((x + i, y + j, z + k))
+
+
+def studio(daten, gruppen, args):
     szene = bpy.context.scene
     kamera = objekt("Kamera", bpy.data.cameras.new("Kamera"))
     szene.camera = kamera
-    rand = max(daten["tiefe"], daten["breite"]) * NOPPE
+    ecken = list(huelle(gruppen))
+    x, y, _ = zip(*ecken)
+    rand = max(max(x) - min(x), max(y) - min(y))
+    zentrum = Vector(((min(x) + max(x)) / 2, (min(y) + max(y)) / 2, 0))
     az, elev = radians(args.azimut), radians(args.winkel)
     ort = Vector((sin(az) * cos(elev), -cos(az) * cos(elev), sin(elev)))
     kamera.rotation_euler = (-ort).to_track_quat("-Z", "Y").to_euler()
@@ -113,15 +138,12 @@ def studio(daten, args):
         kamera.data.dof.aperture_fstop = 22
         seitenverhaeltnis = 2/3
     else:
-        kamera.location = ort * (3.15 * rand)
+        kamera.location = zentrum + ort * (3.15 * rand)
         # Alle äußeren Ecken projizieren, damit auch hohe Bauwerke ins Bild passen.
         bpy.context.view_layer.update()
         inv = kamera.matrix_world.inverted()
-        ecken = [inv @ Vector(((x + i - daten["breite"] / 2) * NOPPE,
-                               (daten["tiefe"] / 2 - y - j) * NOPPE, z * PLATTE + k))
-                 for x, y, z, b, t, h, *_ in daten["teile"]
-                 for i in (0, b) for j in (0, t) for k in (0, h * PLATTE + KOPF)]
-        u, v = zip(*[(-e.x / e.z, -e.y / e.z) for e in ecken])
+        projektion = (inv @ ecke for ecke in ecken)
+        u, v = zip(*[(-e.x / e.z, -e.y / e.z) for e in projektion])
         feld = 1.11 * (max(u) - min(u))
         kamera.data.lens = kamera.data.sensor_width / feld
         kamera.data.shift_x = (max(u) + min(u)) / (2 * feld)
@@ -131,7 +153,7 @@ def studio(daten, args):
     szene.render.resolution_y = round(args.breite * seitenverhaeltnis)
     szene.render.resolution_percentage = 100
 
-    bpy.ops.mesh.primitive_plane_add(size=10 * rand)
+    bpy.ops.mesh.primitive_plane_add(size=10 * rand, location=zentrum)
     bpy.context.object.data.materials.append(material("#fff7e6", .85))
     szene.world.use_nodes = True
     welt = szene.world.node_tree.nodes.get("Background")
@@ -140,8 +162,8 @@ def studio(daten, args):
     for name, pos, groesse, leistung, farbe in (
             ("Weiches Fenster", (-1.6, .95, .97), .83, 106, (1., .945, .85)),
             ("Reflektor", (.65, -.55, 1.25), 1.9, 14, (.89, .93, 1.))):
-        licht = objekt(name, bpy.data.lights.new(name, "AREA"), Vector(pos) * rand)
-        licht.rotation_euler = (-licht.location).to_track_quat("-Z", "Y").to_euler()
+        licht = objekt(name, bpy.data.lights.new(name, "AREA"), zentrum + Vector(pos) * rand)
+        licht.rotation_euler = (zentrum - licht.location).to_track_quat("-Z", "Y").to_euler()
         licht.data.shape = "DISK"
         licht.data.size = groesse * rand
         licht.data.energy = leistung * rand**2
@@ -154,8 +176,8 @@ def main():
     parser.add_argument("bild", type=Path)
     parser.add_argument("--breite", type=int, default=3000)
     parser.add_argument("--samples", type=int, default=36)
-    parser.add_argument("--winkel", type=float, default=45, help="Höhenwinkel in Grad")
-    parser.add_argument("--azimut", type=float, default=13, help="Grad von Süd nach Ost")
+    parser.add_argument("--winkel", type=float, default=51, help="Höhenwinkel in Grad")
+    parser.add_argument("--azimut", type=float, default=8, help="Grad von Süd nach Ost")
     parser.add_argument("--ausschnitt", type=float, metavar=("X", "Y", "BREITE"), nargs=3,
                         help="Bildmitte und Bildbreite in Noppen, Aufnahme im Format 3:2")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -175,8 +197,9 @@ def main():
     szene.render.image_settings.file_format = "PNG"
     szene.render.image_settings.color_mode = "RGB"
     szene.render.filepath = str(args.bild.resolve())
-    relief(daten)
-    studio(daten, args)
+    ortsgruppen = anordnung(daten)
+    relief(ortsgruppen)
+    studio(daten, ortsgruppen, args)
     bpy.ops.render.render(write_still=True)
 
 

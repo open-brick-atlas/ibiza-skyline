@@ -1,31 +1,37 @@
-# Ibiza · Eivissa
+# Eivissa · Ibiza
+
+**[Die Insel in 3D erkunden](https://open-brick-atlas.github.io/ibiza-skyline/)**
 
 [Open Brick Atlas](https://github.com/open-brick-atlas) · [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset) · [Juist](https://github.com/uwarring82/juist-skyline)
 
-![Das Gesamtmodell von Südosten mit den Bergen im Südwesten, der Bucht von Sant Antoni und dem Leuchtturm im Norden](insel/ibiza.jpg)
+[![Eivissa mit einem dunkelblauen Küstensaum, dem weißen Fliesenschriftzug im Südwesten und dem Leuchtturm im Norden](insel/ibiza.jpg)](https://open-brick-atlas.github.io/ibiza-skyline/)
 
 Die ganze Hauptinsel mit ihren Buchten, den Höhenzügen im Norden und Westen und den Salinen im Süden. Neun vergrößerte Bauwerke dienen der Orientierung. Vor der Küste liegen sa Conillera, Es Vedrà und Tagomago.
 
-**112 × 88 Noppen** · 89,6 × 70,4 cm · **3.567 Platten** in 64 Sorten · 19 Lagen · 233 Bauschritte
+Der dunkelblaue Sockel folgt den vier Inseln mit einem vier Noppen breiten Saum. Im Südwesten trägt er den katalanischen Namen **EIVISSA** als Mosaik aus 78 glatten Fliesen.
+
+**108 × 87 Noppen** · 86,4 × 69,6 cm · **3.831 Teile** in 80 Sorten · 19 Lagen · 250 Bauschritte
 
 [3D-Modell in LDraw](insel/modell/ibiza.ldr) · [Teilebedarf als CSV](insel/modell/pick-a-brick.csv) · [Bauplan](insel/modell/plan.json) · [Geodaten und Prüfungen](insel/README.md)
 
 ## Die Insel erkunden
 
-Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml?query=branch%3Afeature%2Finselrelief) enthält nach einem erfolgreichen Lauf die eigenständige Datei `Ibiza-Skyline.html`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
+Die [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/) lässt sich ohne Anmeldung direkt im Browser öffnen. Auf dem Smartphone kannst du die Insel mit einem Finger drehen und mit zwei Fingern zoomen oder verschieben.
+
+Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml?query=branch%3Amain) enthält nach einem erfolgreichen Lauf die eigenständige Datei `Ibiza-Skyline.html`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
 
 - **Küstenlinie** legt den vereinfachten OSM-Umriss über die Draufsicht. Heranzoomen zeigt, welche Buchten auf dem Raster erhalten bleiben.
 - **Orte entdecken** führt zur Kathedrale und den Bastionen von Dalt Vila, zum Far des Moscarter und sieben weiteren Bauwerken.
-- **Bauschritte und Teile** zeigt bis zu 16 neue Platten pro Schritt in Farbe. Die Liste nennt Elementnummern und Einbaupositionen. Ein Klick springt zur gewählten Platte.
-- **Modell & Quellen** bietet LDraw-Modell, CSV und die Quellen zu den Bauwerken.
+- **Bauschritte und Teile** zeigt bis zu 16 neue Teile pro Schritt in Farbe. Die Liste nennt Elementnummern und Einbaupositionen. Ein Klick springt zum gewählten Teil.
+- **Modell & Quellen** bietet LDraw-Modell, CSV, zwei gerenderte Ansichten und die Quellen zu den Bauwerken.
 
-![Die Salinen und der Torre de ses Portes im Vordergrund, dahinter die Kathedrale und die Stadtmauer von Dalt Vila](insel/dalt-vila.jpg)
+![Die Kathedrale mit rotem Dach, Bastionen und weiße Häuser von Dalt Vila an der Küste](insel/dalt-vila.jpg)
 
 ## Was der Maßstab leistet
 
 Eine Noppe steht für 400 m in beiden horizontalen Richtungen. Die Hauptinsel belegt 3.551 Noppen. Ihr Raster und das Küstenpolygon erreichen eine Schnittfläche von 97,35 % ihrer Vereinigungsfläche. Schmale Landzungen, kleine Buchten und winzige Inseln gehen teils verloren. Höhen sind fünffach überhöht. Die Bauwerke zeigen ausgewählte Merkmale an den zugehörigen Standorten und haben eigene Proportionen.
 
-**Stand des Entwurfs.** Die Geometrie, der gemeinsame Noppenverbund und der rechnerische Bedarf sind geprüft. Der Probebau und der Abgleich der Elementnummern mit einem tatsächlich verfügbaren Warenkorb stehen aus. Die Grundfläche ist groß. Auf einer ebenen, festen Unterlage bauen und beim Transport flächig unterstützen.
+**Stand des Entwurfs.** Die Geometrie, der gemeinsame Noppenverbund und der rechnerische Bedarf sind geprüft. Der Probebau und der Abgleich der Elementnummern mit einem tatsächlich verfügbaren Warenkorb stehen aus. Einige Randstücke hängen an einer einzigen Noppe. Auf einer ebenen, festen Unterlage bauen und beim Transport flächig unterstützen.
 
 ## Selbst erzeugen
 
