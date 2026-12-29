@@ -2,6 +2,8 @@
 
 [Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/6d8023e7720e15cb17177bdba93f0fef836c86c6)
 
+Der Vergleich dokumentiert den [Sockelstand vor dem Ausbau der Architektur](https://github.com/open-brick-atlas/ibiza-skyline/tree/aca2e7f5b492ff192857c29f800ecced90a70f2d). Die ersten drei Lagen einschließlich des Schriftzugs sind im [Entwurf mit 19 Orten](README.md#bauwerke-und-standorte) unverändert. Für den Gesamtbedarf dieses Entwurfs gilt die [aktuelle Teileliste](modell/pick-a-brick.csv).
+
 Im [Ausgangsplan](https://github.com/open-brick-atlas/ibiza-skyline/blob/6de01982a56f5d5543b4a4ea0aad0a41b122e90f/insel/modell/plan.json) verläuft eine Fuge über 24 Noppen durch beide Sockellagen. Die neue Anordnung überbrückt jede Innenfuge des Sockels. Bei unverändertem Umriss und dunkelblauer Farbe braucht sie sechs Platten weniger. Alle 3.351 Teile ab Lage 3 behalten Form, Farbe und Position. Der Sockel endet jetzt mit Schritt 30. Die späteren Schrittnummern verringern sich um eins.
 
 ![Vergleich der unteren Platten, überbrückten und deckungsgleichen Fugen sowie kritischen Kontakte](sockelvergleich.svg)
@@ -64,4 +66,6 @@ cmp ausgabe/variante.json insel/daten/sockel.json
 
 Der [Suchpfad](daten/suchlaeufe.json) der ausgewählten Variante umfasst sechs aufeinanderfolgende Läufe mit zusammen 905.000 Umbauversuchen. Der Generator prüft die [gespeicherten Platten](daten/sockel.json) gegen die tatsächliche Wasserfläche. Bei der Auswahl galten vollständige Überbrückung, ein zusammenhängender Sockel, höchstens 480 Platten und keine Verschlechterung der gemeinsamen Fugen zur dritten Lage. Anschließend wurden kritische Kontakte und Biegung verglichen. Die mechanischen Werte beurteilen fertige Varianten. Sie gehen nicht direkt in jeden Suchschritt ein. Der Suchpfad wurde mit g++ 14 reproduziert. Andere Laufzeitbibliotheken können bei der heuristischen Suche abweichen.
 
-**Stückliste.** Die neue Bestellung umfasst 3.825 Teile in 80 Sorten. Gegenüber dem alten rechnerischen Bedarf werden 116 zusätzliche Exemplare in elf Sorten benötigt, während 122 Exemplare in acht anderen Sorten entfallen. Ein bereits vorhandener Bestand muss daher separat mit der neuen Liste abgeglichen werden.
+**Stückliste für den Sockelvergleich.** Der optimierte Stand mit neun Orten umfasst 3.825 Teile in 80 Sorten. Gegenüber dem alten rechnerischen Bedarf werden 116 zusätzliche Exemplare in elf Sorten benötigt, während 122 Exemplare in acht anderen Sorten entfallen. Ein bereits vorhandener Bestand muss daher separat mit der neuen Liste abgeglichen werden.
+
+**Entwurf mit 19 Orten.** Der rechnerische Bedarf steigt auf 4.297 Teile in 82 Sorten. Bei einem exakten Bestand der 3.825 Teile aus dem Sockelstand fehlen 506 Exemplare in 42 Sorten und 34 Exemplare in zehn Sorten bleiben übrig. Der Bedarf an grünen Platten 1 × 8 (346028) steigt von 36 auf 38. Die Sockelplatten selbst bleiben unverändert.

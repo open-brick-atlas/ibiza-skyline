@@ -15,6 +15,7 @@ from bauen import (
     PALETTE,
     B,
     T,
+    architektur,
     baue,
     bestand,
     export,
@@ -25,8 +26,8 @@ from bauen import (
     vorschau,
 )
 from kueste import FLIESEN, NAME, schild
-from skyline.pruefung import pruefe_ldraw
 from skyline import stabilitaet
+from skyline.pruefung import pruefe_ldraw
 from vergleich import bild
 
 ORDNER = HIER / "modell"
@@ -43,8 +44,20 @@ def platten(plan):
     nummern = {}
     folge = Counter()
     oben = 0
+    bauten = {o["name"]: o["sockel"] for o, _ in architektur(relief())}
+    begonnen = set()
+    abschnitt = None
     for s, seite in enumerate(plan["pages"], 1):
         check(s == seite["s"] and 0 < len(seite["items"]) <= 16, "Schrittfolge")
+        if seite["name"] != abschnitt:
+            abschnitt = seite["name"]
+            if abschnitt in bauten:
+                check(abschnitt not in begonnen, "Bauwerk in mehreren Abschnitten")
+                begonnen.add(abschnitt)
+                oben = bauten[abschnitt]
+                check(seite["items"][0][-1] == oben + 1, "Anschluss am Fundament")
+            else:
+                check(not begonnen, "Gelände nach Bauwerk")
         for nr, x, y, b, t, z in seite["items"]:
             check(z in {oben, oben + 1} and z > 0, "Reihenfolge der Lagen")
             oben = z
@@ -69,6 +82,7 @@ def platten(plan):
                         "Auf glatter Fliese",
                     )
                     f[i, j] = id
+    check(begonnen == bauten.keys(), "Bauwerk fehlt")
     check(set(folge) == set(plan["parts"]), "Unbenutzte Teile")
     return schichten, nummern, folge
 
@@ -132,7 +146,10 @@ def geometrie(plan, ldraw):
             schritt += 1
         elif p[0] == "1":
             mx, my, mz, *m = map(int, p[2:-1])
-            check(m in ([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, -1, 0, 1, 0, 1, 0, 0]), "Drehmatrix")
+            check(
+                m in ([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, -1, 0, 1, 0, 1, 0, 0]),
+                "Drehmatrix",
+            )
             w, d = formate[p[-1]]
             b, t = (w, d) if m[0] else (d, w)
             x, y, z = 1 + mx / 20 - b / 2, 3 + mz / 20 - t / 2, -my / 8
@@ -180,12 +197,56 @@ class Insel(unittest.TestCase):
         self.assertEqual(hoch[8, 72], 9)
         self.assertEqual(hoch[52, 82], 1)
         pos = lade("positionen")
-        self.assertEqual(len(self.orte), 9)
+        self.assertEqual(len(self.orte), 19)
+        ausnahmen = set()
         for o in self.orte:
             u, v = pos[o["id"]]
-            self.assertIn((int(u), int(v)), haupt)
+            anker = (int(o["x"]), int(o["y"]))
+            self.assertIn(anker, land)
+            if (int(u), int(v)) != anker:
+                self.assertNotIn((int(u), int(v)), land)
+                self.assertIn("hinweis", o)
+                ausnahmen.add(o["id"])
+            self.assertEqual(
+                anker,
+                min(land, key=lambda p: math.hypot(u - p[0] - 0.5, v - p[1] - 0.5)),
+            )
+            self.assertEqual(OSM["land"][anker[1]][anker[0]] == 1, o["id"] != "tagomago")
             self.assertLessEqual(math.hypot(u - o["x"], v - o["y"]), math.sqrt(0.5))
             self.assertGreaterEqual(len(o["quellen"]), 2)
+
+        self.assertEqual(ausnahmen, {"valls", "tagomago", "botafoc"})
+
+    def test_bauabschnitte(self):
+        # Die Kulturstätten liegen jeweils auf der Zelle des UNESCO-Bezugspunkts.
+        anker = {o["id"]: (int(o["x"]), int(o["y"])) for o in self.orte}
+        self.assertEqual(anker["dalt-vila"], (59, 62))
+        self.assertEqual(anker["puig-des-molins"], (58, 62))
+        self.assertEqual(anker["sa-caleta"], (37, 72))
+        self.assertEqual(anker["sant-josep"], (28, 57))
+        self.assertEqual(len(anker), len(self.orte))
+        self.assertEqual(set(anker), set(lade("positionen")))
+        plan = self.plan["pages"]
+        modell = vorschau(self.plan, self.orte)
+        ab = 241
+        for o, (ort, lagen) in zip(modell["orte"], architektur(relief()), strict=True):
+            self.assertEqual(o["start"], ab)
+            self.assertEqual(ort["id"], o["id"])
+            soll = {
+                (x, y, z): PALETTE[c]
+                for z, lage in enumerate(lagen, ort["sockel"] + 1)
+                for (x, y), c in lage.items()
+            }
+            ist = {}
+            for seite in plan[ab - 1 : o["ende"]]:
+                self.assertEqual(seite["name"], o["name"])
+                for nr, x, y, b, t, z in seite["items"]:
+                    for i in range(x, x + b):
+                        for j in range(y, y + t):
+                            ist[i, j, z] = KATALOG[nr][1]
+            self.assertEqual(soll, ist)
+            ab = o["ende"] + 1
+        self.assertEqual(ab, len(plan) + 1)
 
     def test_kuestensaum(self):
         land = set(relief())
@@ -204,7 +265,8 @@ class Insel(unittest.TestCase):
         for z in (1, 2):
             self.assertEqual(self.schichten[z].keys(), soll)
             self.assertEqual(
-                {KATALOG[self.nummern[k]][1] for k in self.schichten[z].values()}, {"Dark Blue"}
+                {KATALOG[self.nummern[k]][1] for k in self.schichten[z].values()},
+                {"Dark Blue"},
             )
         self.assertEqual(NAME, "EIVISSA")
         fliesen = {
@@ -216,7 +278,8 @@ class Insel(unittest.TestCase):
         self.assertEqual(fliesen.keys(), {(3, p) for p in tafel})
         self.assertEqual(Counter(fliesen.values()), {"White": 62, "Dark Blue": 141})
         self.assertEqual(
-            [s["s"] for s in self.plan["pages"] if s["name"] == NAME], list(range(31, 36))
+            [s["s"] for s in self.plan["pages"] if s["name"] == NAME],
+            list(range(31, 36)),
         )
 
     @classmethod
@@ -237,7 +300,8 @@ class Insel(unittest.TestCase):
         self.assertEqual((a["teile"], a["bruecken"], a["max_abtrennbar"]), (480, 122, 4))
         self.assertEqual((a["fugen"][0]["durchgehend"], a["fugen"][0]["laengste"]), (232, 24))
         self.assertEqual(
-            (b["gruppen"], b["teile"], b["bruecken"], b["max_abtrennbar"]), (1, 474, 29, 1)
+            (b["gruppen"], b["teile"], b["bruecken"], b["max_abtrennbar"]),
+            (1, 474, 29, 1),
         )
         f = b["fugen"][0]
         self.assertEqual(f["durchgehend"], 0)
@@ -249,13 +313,15 @@ class Insel(unittest.TestCase):
         for plan, anzahl, lang in [(alt, 105, 8), (neu, 96, 7)]:
             r = stabilitaet.analysiere(plan, bis=3)
             self.assertEqual(
-                (r["fugen"][1]["durchgehend"], r["fugen"][1]["laengste"]), (anzahl, lang)
+                (r["fugen"][1]["durchgehend"], r["fugen"][1]["laengste"]),
+                (anzahl, lang),
             )
 
     def test_biegung(self):
         try:
-            import numpy
             from importlib.util import find_spec
+
+            import numpy
 
             if find_spec("scipy") is None:
                 raise ImportError
@@ -303,11 +369,11 @@ class Insel(unittest.TestCase):
     def test_csv_und_fehlen_einer_sorte(self):
         ist = bestand.importiere((ORDNER / "pick-a-brick.csv").read_text())
         self.assertEqual(ist, self.bedarf)
-        self.assertEqual((len(ist), sum(ist.values())), (80, 3825))
+        self.assertEqual((len(ist), sum(ist.values())), (82, 4297))
         self.assertFalse(bestand.abgleich(self.plan, ist))
-        self.assertEqual(ist.pop("346028"), 36)
+        self.assertEqual(ist.pop("346028"), 38)
         (diff,) = bestand.abgleich(self.plan, ist)
-        self.assertEqual((diff["element"], diff["fehlt"]), ("346028", 36))
+        self.assertEqual((diff["element"], diff["fehlt"]), ("346028", 38))
         self.assertEqual(
             diff["fehlt_ab"],
             next(s["s"] for s in self.plan["pages"] if any(p[0] == "346028" for p in s["items"])),
@@ -323,12 +389,12 @@ class Insel(unittest.TestCase):
         m = vorschau(neu, self.orte)
         self.assertEqual(len(m["teile"]), len(m["schritte"]))
         self.assertEqual(Counter(t[-1] for t in m["teile"]), self.bedarf)
-        self.assertEqual(len(m["orte"]), 9)
+        self.assertEqual(len(m["orte"]), 19)
         self.assertEqual(m["mass"], [108, 87])
         self.assertEqual(m["name"], "Eivissa")
         self.assertEqual(m["basis"], 2)
         self.assertEqual(set(m["fliesen"]), set(FLIESEN))
-        self.assertEqual(max(m["schritte"]), 249)
+        self.assertEqual(max(m["schritte"]), 436)
 
     def test_optimierung(self):
         roh = baue(self.lagen, optimieren=False)
@@ -340,7 +406,8 @@ class Insel(unittest.TestCase):
             f"überbrückt / durchgehend / Noppen {vorher} → {nachher}"
         )
         self.assertEqual(
-            [f.keys() for f in basis.values()], [f.keys() for f in self.schichten.values()]
+            [f.keys() for f in basis.values()],
+            [f.keys() for f in self.schichten.values()],
         )
         self.assertGreater(sum(mengen.values()), sum(self.bedarf.values()))
         self.assertLess(nachher[1], vorher[1])

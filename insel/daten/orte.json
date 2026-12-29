@@ -1,23 +1,113 @@
 [
   {
     "id": "dalt-vila",
-    "name": "Catedral de Santa Maria und Bastionen von Dalt Vila",
+    "name": "Dalt Vila · Mauern und Kathedrale",
     "lat": 38.90666,
-    "lon": 1.43670,
+    "lon": 1.4367,
     "ort": "Eivissa",
-    "merkmale": "Über dem Mauerring mit vorspringenden Bastionen steht die Kathedrale. Ihr Glockenturm hat einen trapezförmigen Grundriss, zwei durch Gesimse gegliederte Abschnitte und ein pyramidenförmiges Dach.",
+    "merkmale": "Über dem Mauerring mit vorspringenden Bastionen steht die Catedral de Santa Maria. Ihr Glockenturm hat einen trapezförmigen Grundriss, zwei durch Gesimse gegliederte Abschnitte und ein pyramidenförmiges Dach.",
     "quellen": [
       "https://mapcarta.com/es/W173542977",
       "https://www.openstreetmap.org/way/173542977",
       "https://turismo.eivissa.es/catedral-e-iglesias/-/asset_publisher/Vr5mp5ZlvClD/content/catedral",
-      "https://en.ibiza.travel/listing/walls-and-bastions-of-dalt-vila/31716101/"
+      "https://en.ibiza.travel/listing/walls-and-bastions-of-dalt-vila/31716101/",
+      "https://whc.unesco.org/en/list/417/maps/",
+      "https://turismo.eivissa.es/el-recinto-amurallado-de-dalt-vila"
     ],
-    "hinweis": "Der Bezugspunkt liegt auf der Kathedrale. Er markiert das gesamte Ensemble nur symbolisch."
+    "hinweis": "UNESCO-Welterbe. Die Kathedrale liegt in derselben Rasterzelle wie der Bezugspunkt der Altstadt. Die Bastionen und die weißen Häuser sind zu einer Silhouette verdichtet."
+  },
+  {
+    "id": "puig-des-molins",
+    "name": "Necròpolis del Puig des Molins",
+    "lat": 38.9061667,
+    "lon": 1.4299722,
+    "ort": "Eivissa",
+    "merkmale": "Westlich von Dalt Vila liegen die in den Fels geschlagenen Grabkammern. Zwei rechteckige Schächte und ein Olivenbaum stehen für die Nekropole am Hang.",
+    "quellen": [
+      "https://whc.unesco.org/en/list/417/maps/",
+      "https://maef.eu/museo-puig-des-molins/historia-de-la-necropolis/",
+      "https://www.openstreetmap.org/way/219159024"
+    ],
+    "hinweis": "UNESCO-Welterbe. Von oben blickt man in die abgesenkten Zugänge. Die unterirdischen Kammern liegen außerhalb der Darstellung."
+  },
+  {
+    "id": "sa-caleta",
+    "name": "Poblat fenici de sa Caleta",
+    "lat": 38.8678611,
+    "lon": 1.3338333,
+    "ort": "Sa Caleta, Sant Josep de sa Talaia",
+    "merkmale": "Niedrige Mauerzüge zeichnen die Räume der phönizischen Siedlung an der Südküste nach. Dazwischen liegt ein kleiner Platz. Dunkelrot markiert den gemeinschaftlichen Backofen.",
+    "quellen": [
+      "https://whc.unesco.org/en/list/417/maps/",
+      "https://www.santjosep.net/ver/patrimonio/poblado-fenicio-de-sa-caleta/",
+      "https://www.openstreetmap.org/way/293571114"
+    ],
+    "hinweis": "UNESCO-Welterbe. Die offenen Grundrisse sind eine Auswahl der erhaltenen Raumgruppen."
+  },
+  {
+    "id": "sant-josep",
+    "name": "Església de Sant Josep",
+    "lat": 38.92208,
+    "lon": 1.2931,
+    "ort": "Sant Josep de sa Talaia",
+    "merkmale": "Hohe weiß getünchte Kirche mit Glockengiebel. Drei Rundbögen öffnen die Vorhalle zum Platz. Ein weiterer Bogengang läuft seitlich zum Pfarrhaus.",
+    "quellen": [
+      "https://mapcarta.com/es/W241623591",
+      "https://www.openstreetmap.org/way/241623591",
+      "https://www.santjosep.net/de/la-iglesia-sant-josep/",
+      "https://illesbalears.travel/index.php/ca/ibiza/esglesia-sant-josep"
+    ],
+    "hinweis": "Die drei Öffnungen der Vorhalle sind durch dunkle Platten angedeutet. Über ihnen sitzen die gelbe Sonnenuhr, das runde Fenster und der Glockengiebel."
+  },
+  {
+    "id": "sant-miquel",
+    "name": "Església de Sant Miquel",
+    "lat": 39.05726,
+    "lon": 1.43826,
+    "ort": "Sant Miquel de Balansat, Sant Joan de Labritja",
+    "merkmale": "Wehrkirche auf einem Hügel über dem Dorf. Zwei seitliche Kapellen geben dem Bau einen T-förmigen Grundriss. Vor dem Hauptschiff liegt ein weiter Hof mit Bögen.",
+    "quellen": [
+      "https://mapcarta.com/es/N1073138522",
+      "https://www.openstreetmap.org/node/1073138522",
+      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-sant-miquel/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/sant-miquel-de-balanzat/"
+    ]
+  },
+  {
+    "id": "puig-de-missa",
+    "name": "Església de Santa Eulària am Puig de Missa",
+    "lat": 38.98394,
+    "lon": 1.52908,
+    "ort": "Santa Eulària des Riu",
+    "merkmale": "Wehrkirche auf dem Hügel. Der steinsichtige Wehrturm hebt sich von den weißen Wänden ab. Zum Ensemble gehören eine Kapellenkuppel, ein Glockenaufsatz und eine Vorhalle mit Bögen.",
+    "quellen": [
+      "https://mapcarta.com/W108601415",
+      "https://www.openstreetmap.org/way/108601415",
+      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-santa-eularia-puig-de-missa/",
+      "https://ibiza.travel/wp-content/uploads/2014/06/2021-feel-ibiza-eng.pdf#page=21"
+    ],
+    "hinweis": "Bezugspunkt der Kirche, nicht der Gipfelmarkierung."
+  },
+  {
+    "id": "balafia",
+    "name": "Poblat de Balàfia",
+    "lat": 39.0324965,
+    "lon": 1.4840951,
+    "ort": "Sant Llorenç de Balàfia, Sant Joan de Labritja",
+    "merkmale": "Eine schmale, teils gepflasterte Gasse windet sich zwischen den weiß gekalkten Bauernhäusern mit ihren kleinen Fenstern und flachen Dächern. Über die Häuser ragen die beiden runden Wehrtürme von Can Pere de na Bet und Can Fornàs aus unverputztem Bruchstein.",
+    "quellen": [
+      "https://mapes.eivissacultural.es/conjunt/poblat-de-balafia/",
+      "https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Poblat_de_Balafia.pdf",
+      "https://www.illesbalears.travel/es/ibiza/elemento-etnografico-torres-de-balafia",
+      "https://www.openstreetmap.org/way/1396060555",
+      "https://www.openstreetmap.org/way/1396060556"
+    ],
+    "hinweis": "Der Bezugspunkt des Denkmalregisters liegt zwischen den Türmen. Die Häusergruppe passt im Inselmaßstab auf eine einzelne Noppe. Im Modell stehen fünf gestaffelte weiße Baukörper für die Häusergruppe."
   },
   {
     "id": "ses-portes",
     "name": "Torre de ses Portes",
-    "lat": 38.83220,
+    "lat": 38.8322,
     "lon": 1.40583,
     "ort": "Ses Salines, Sant Josep de sa Talaia",
     "merkmale": "Leicht nach oben verjüngter Wehrturm an der Südspitze. Über den beiden Geschossen liegt eine offene Plattform. Türen führen sowohl ins Erdgeschoss als auch ins Obergeschoss.",
@@ -42,45 +132,34 @@
     ]
   },
   {
-    "id": "sant-josep",
-    "name": "Església de Sant Josep",
-    "lat": 38.92208,
-    "lon": 1.29310,
-    "ort": "Sant Josep de sa Talaia",
-    "merkmale": "Hohe weiß getünchte Kirche mit Glockengiebel. Drei Rundbögen öffnen die Vorhalle zum Platz. Ein weiterer Bogengang läuft seitlich zum Pfarrhaus.",
+    "id": "rovira",
+    "name": "Torre d’en Rovira",
+    "lat": 38.9727575,
+    "lon": 1.2304516,
+    "ort": "Punta d’en Rovira, Sant Agustí des Vedrà",
+    "merkmale": "Auch Torre de Comte genannt. Der Turm an der Westküste gehört zur größten Bauklasse der Küstenwachtürme. Sein ursprünglicher Eingang lag im Obergeschoss. Vier steinerne Konsolen des Wehrerkers sind erhalten.",
     "quellen": [
-      "https://mapcarta.com/es/W241623591",
-      "https://www.openstreetmap.org/way/241623591",
-      "https://www.santjosep.net/de/la-iglesia-sant-josep/"
+      "https://www.openstreetmap.org/way/732213367",
+      "https://mapes.eivissacultural.es/torres-costaneres/torre-den-rovira/",
+      "https://www.santjosep.net/ver/patrimonio/torre-de-comte-o-den-rovira/",
+      "https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Torre_d_en_Rovira.pdf"
     ]
   },
   {
-    "id": "sant-antoni",
-    "name": "Ou de Colom",
-    "lat": 38.97987,
-    "lon": 1.30603,
-    "ort": "Sant Antoni de Portmany",
-    "merkmale": "Das sechs Meter hohe Denkmal am Ortseingang hat die Form eines aufrecht stehenden Eis. In seiner Öffnung sitzt ein eisernes Modell des Schiffs Santa María.",
+    "id": "molar",
+    "name": "Torre de Balansat",
+    "lat": 39.0867199,
+    "lon": 1.434351,
+    "ort": "Port de Sant Miquel, Sant Joan de Labritja",
+    "merkmale": "Die Torre des Molar steht auf einer etwa 95 Meter hohen Klippe. Eine in die Mauer eingebaute Wendeltreppe verbindet die beiden Geschosse des sich verjüngenden Turms mit der Plattform.",
     "quellen": [
-      "https://mapcarta.com/N1889765101",
-      "https://www.openstreetmap.org/node/1889765101",
-      "https://visit.santantoni.net/que-hacer/pueblos-y-zonas/sant-antoni-de-portmany/",
-      "https://www.ibiza5sentidos.es/visita-ibiza/monumento-al-descubrimiento-de-america-huevo-de-colon/"
-    ]
-  },
-  {
-    "id": "sant-miquel",
-    "name": "Església de Sant Miquel",
-    "lat": 39.05726,
-    "lon": 1.43826,
-    "ort": "Sant Miquel de Balansat, Sant Joan de Labritja",
-    "merkmale": "Wehrkirche auf einem Hügel über dem Dorf. Zwei seitliche Kapellen geben dem Bau einen T-förmigen Grundriss. Vor dem Hauptschiff liegt ein weiter Hof mit Bögen.",
-    "quellen": [
-      "https://mapcarta.com/es/N1073138522",
-      "https://www.openstreetmap.org/node/1073138522",
-      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-sant-miquel/",
-      "https://www.ibiza5sentidos.es/visita-ibiza/sant-miquel-de-balanzat/"
-    ]
+      "https://www.openstreetmap.org/way/732223171",
+      "https://mapes.eivissacultural.es/torres-costaneres/torre-de-balansat/",
+      "https://en.ibiza.travel/listing/molar-or-balansat-tower/26715101/",
+      "https://commons.wikimedia.org/wiki/Category:Torre_des_Molar",
+      "https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Torre_Balansat.pdf"
+    ],
+    "hinweis": "Für die Lage an der Klippe verwenden wir die OSM-Gebäudemitte. Die Koordinaten im Datenblatt des Denkmalregisters weisen rund 3,3 km landeinwärts zur Kirche von Sant Miquel."
   },
   {
     "id": "portinatx",
@@ -95,7 +174,36 @@
       "https://en.ibiza.travel/listing/tower-of-portinatx/26714101/",
       "https://www.ibiza5sentidos.es/visita-ibiza/torre-de-portinatx/"
     ],
-    "hinweis": "Nur rund 2,2 Kilometer Luftlinie vom Leuchtturm entfernt. Auf einem groben Raster können sich die beiden Signaturen überschneiden."
+    "hinweis": "Vom Far des Moscarter trennen den Turm rund 2,2 Kilometer Luftlinie. Im Modell liegen die beiden Standorte gut fünf Noppen auseinander."
+  },
+  {
+    "id": "valls",
+    "name": "Torre d’en Valls",
+    "lat": 39.0346226,
+    "lon": 1.6190778,
+    "ort": "Cap de Campanitx, Santa Eulària des Riu",
+    "merkmale": "Die 1763 erbaute Torre de Campanitx steht gegenüber der Insel Tagomago. Einst erreichte man den hoch gelegenen Zugang nur über eine Leiter.",
+    "quellen": [
+      "https://www.openstreetmap.org/way/241264288",
+      "https://mapes.eivissacultural.es/torres-costaneres/torre-de-campanitx/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/torre-den-valls/",
+      "https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Torre_Campanitx.pdf"
+    ],
+    "hinweis": "Die Standortzelle hat 35,6 % Landanteil. Die nächste Landzelle liegt direkt westlich, ihre Mitte etwa 231 m vom Turm entfernt."
+  },
+  {
+    "id": "carregador",
+    "name": "Torre des Carregador",
+    "lat": 38.8732203,
+    "lon": 1.4040498,
+    "ort": "Sa Sal Rossa, Sant Francesc de s’Estany",
+    "merkmale": "Die Torre de sa Sal Rossa schützte die Arbeiter am Verladeplatz für Salz. Über dem Eingang befand sich ein Wehrerker auf fünf Konsolen. Eine Wendeltreppe erschließt das Obergeschoss.",
+    "quellen": [
+      "https://www.openstreetmap.org/way/186006798",
+      "https://mapes.eivissacultural.es/torres-costaneres/torre-des-carregador/",
+      "https://www.santjosep.net/ca/veure/patrimoni/torre-des-carregador-de-sa-sal/",
+      "https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Torre_des_Carregador.pdf"
+    ]
   },
   {
     "id": "moscarter",
@@ -111,18 +219,57 @@
     "hinweis": "Koordinate nach dem Leuchtturmverzeichnis der Hafenbehörde. Die Zahl der Dezimalstellen beschreibt die Quellenangabe, keine vermessene Genauigkeit."
   },
   {
-    "id": "puig-de-missa",
-    "name": "Església de Santa Eulària am Puig de Missa",
-    "lat": 38.98394,
-    "lon": 1.52908,
-    "ort": "Santa Eulària des Riu",
-    "merkmale": "Wehrkirche auf dem Hügel. Der steinsichtige Wehrturm hebt sich von den weißen Wänden ab. Zum Ensemble gehören eine Kapellenkuppel, ein Glockenaufsatz und eine Vorhalle mit Bögen.",
+    "id": "tagomago",
+    "name": "Far de Tagomago",
+    "lat": 39.032669,
+    "lon": 1.64899,
+    "ort": "Tagomago, Santa Eulària des Riu",
+    "merkmale": "Ein weißer achteckiger Turm erhebt sich über dem Gebäude. Das Licht auf Tagomago wurde 1914 in Betrieb genommen. Zwei Jahre später erlosch das Feuer von Punta Grossa auf der gegenüberliegenden Hauptinsel.",
     "quellen": [
-      "https://mapcarta.com/W108601415",
-      "https://www.openstreetmap.org/way/108601415",
-      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-santa-eularia-puig-de-missa/",
-      "https://ibiza.travel/wp-content/uploads/2014/06/2021-feel-ibiza-eng.pdf#page=21"
+      "https://www.openstreetmap.org/node/1245683760",
+      "https://www.farsdebalears.com/es/faro/faro-de-tagomago",
+      "https://www.farsdebalears.com/es/faro/faro-de-punta-grossa-fuera-de-uso"
     ],
-    "hinweis": "Bezugspunkt der Kirche, nicht der Gipfelmarkierung."
+    "hinweis": "Die nächste Landzelle auf derselben Insel liegt direkt nördlich. Ihre Mitte ist etwa 230 m vom Leuchtturm entfernt."
+  },
+  {
+    "id": "botafoc",
+    "name": "Far de Botafoc",
+    "lat": 38.9041,
+    "lon": 1.453907,
+    "ort": "Hafeneinfahrt von Eivissa",
+    "merkmale": "Seit 1861 markiert der Leuchtturm den Hafen von Eivissa. Ein weißer runder Turm erhebt sich über dem weißen Wärterhaus. Wegen des knappen Bauplatzes erhielt das Haus zwei Geschosse.",
+    "quellen": [
+      "https://www.openstreetmap.org/node/3644398307",
+      "https://www.farsdebalears.com/es/faro/faro-del-botafoc"
+    ],
+    "hinweis": "Die Hafenmole verschwindet im Raster weitgehend. Die nächste Landzelle liegt im Norden, ihre Mitte etwa 245 m vom Leuchtturm entfernt."
+  },
+  {
+    "id": "coves-blanques",
+    "name": "Far de ses Coves Blanques",
+    "lat": 38.9794395,
+    "lon": 1.298275,
+    "ort": "Sant Antoni de Portmany",
+    "merkmale": "Der frühere Hafenleuchtturm war von 1897 bis 1963 in Betrieb. Heute dient das Gebäude als Kultur- und Ausstellungsort. 2014 erhielt der Turm seine ursprüngliche Leuchte zurück.",
+    "quellen": [
+      "https://www.openstreetmap.org/way/313283063",
+      "https://www.farsdebalears.com/es/faro/faro-de-coves-blanques-fuera-de-uso",
+      "https://visit.santantoni.net/que-hacer/lugares-de-interes/faro-ses-coves-blanques/"
+    ]
+  },
+  {
+    "id": "sant-antoni",
+    "name": "Ou de Colom",
+    "lat": 38.97987,
+    "lon": 1.30603,
+    "ort": "Sant Antoni de Portmany",
+    "merkmale": "Das sechs Meter hohe Denkmal am Ortseingang hat die Form eines aufrecht stehenden Eis. In seiner Öffnung sitzt ein eisernes Modell des Schiffs Santa María.",
+    "quellen": [
+      "https://mapcarta.com/N1889765101",
+      "https://www.openstreetmap.org/node/1889765101",
+      "https://visit.santantoni.net/que-hacer/pueblos-y-zonas/sant-antoni-de-portmany/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/monumento-al-descubrimiento-de-america-huevo-de-colon/"
+    ]
   }
 ]

@@ -129,7 +129,7 @@ def studio(daten, gruppen, args):
         # Ausschnitt in Noppen. Fokus auf den mittleren Ebenen der Bebauung.
         x, y, b = args.ausschnitt
         mitte = Vector(((x - daten["breite"] / 2) * NOPPE, (daten["tiefe"] / 2 - y) * NOPPE,
-                        5 * PLATTE))
+                        args.fokus * PLATTE))
         kamera.data.lens = 80
         distanz = b * NOPPE * kamera.data.lens / kamera.data.sensor_width
         kamera.location = mitte + ort * distanz
@@ -178,6 +178,7 @@ def main():
     parser.add_argument("--samples", type=int, default=36)
     parser.add_argument("--winkel", type=float, default=51, help="Höhenwinkel in Grad")
     parser.add_argument("--azimut", type=float, default=8, help="Grad von Süd nach Ost")
+    parser.add_argument("--fokus", type=float, default=5, help="Fokushöhe des Ausschnitts in Platten")
     parser.add_argument("--ausschnitt", type=float, metavar=("X", "Y", "BREITE"), nargs=3,
                         help="Bildmitte und Bildbreite in Noppen, Aufnahme im Format 3:2")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])

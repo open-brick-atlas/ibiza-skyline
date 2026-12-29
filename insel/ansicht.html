@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e7">
 <title>Eivissa · Ibiza · Open Brick Atlas</title>
-<meta name="description" content="Eivissa als drehbares Modell aus Klemmbausteinen. Erkunde die Küstenlinie, das Relief, neun Bauwerke und die einzelnen Bauschritte.">
+<meta name="description" content="Eivissa als drehbares Modell aus Klemmbausteinen. Erkunde die Küstenlinie, das Relief, die Bauwerke und die einzelnen Bauschritte.">
 <meta property="og:title" content="Eivissa · Open Brick Atlas">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://open-brick-atlas.github.io/ibiza-skyline/">
@@ -50,6 +50,12 @@ h1{font:normal clamp(70px,6.6vw,112px)/1 var(--serif);letter-spacing:-.06em;marg
 #local{font-size:13px;color:var(--sea);font-weight:650;margin-bottom:5px}
 #description{font-size:15px;line-height:1.55;max-width:50ch}
 #landmarkStep{font-size:13px;color:var(--muted);margin:9px 0 0}
+#placeActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#placeActions button,#backToMap{font-size:13px;font-weight:650;border:1px solid var(--sea);border-radius:24px;padding:0 12px;color:var(--sea);background:var(--glass)}
+#placeActions button:hover,#placeActions button[aria-pressed=true],#backToMap:hover{background:var(--sea);color:white}
+#placeNote{margin-top:8px;font-size:13px;color:var(--muted)}
+#backToMap{position:absolute;left:var(--edge);top:12px}
+#backToMap:not([hidden])~#detail{top:68px}
 #all{color:var(--sea);font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 #guide{font-size:14px;max-width:35ch;color:var(--muted);line-height:1.6;margin-top:22px}
 #viewer{grid-area:1/2/3/3;min-width:0;display:flex;flex-direction:column;align-self:start}
@@ -153,9 +159,11 @@ dialog button{font-size:25px;min-width:44px}
 #build summary,#joints summary{padding:12px 0;cursor:pointer;color:var(--sea);font-weight:620}
 #build summary small,#joints summary small{color:var(--muted);font-weight:450;margin-left:6px}
 #joints{padding-bottom:10px}
-#joints select{color:var(--ink);background:var(--paper);max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
+#chapter,#joints select{color:var(--ink);background:var(--paper);max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
 #joints p{font-size:13px;margin:6px 0 10px}
 #riskSpot{font-weight:600}
+#chapter{width:100%;margin-bottom:5px;font-weight:600}
+#build #buildhint{color:var(--ink);font-weight:550;overflow-wrap:anywhere}
 #jointKey{display:flex;flex-wrap:wrap;gap:4px 14px}
 #jointKey span{display:inline-flex;align-items:center;gap:6px}
 #jointKey span:before{content:"";width:20px;border-top:3px dashed #bb7611}
@@ -194,7 +202,13 @@ dialog button{font-size:25px;min-width:44px}
     <h2 id="heading">Orte entdecken</h2>
     <ol id="places"></ol>
     <div id="selection" hidden aria-live="polite">
-      <p id="local"></p><p id="description"></p><p id="landmarkStep"></p>
+      <p id="local"></p>
+      <p id="landmarkStep"></p>
+      <div id="placeActions">
+        <button id="solo" aria-pressed="false">Einzeln ansehen</button>
+        <button id="begin">Bauabschnitt starten</button>
+      </div>
+      <p id="description"></p><p id="placeNote"></p>
       <button id="all">Ganze Insel anzeigen</button>
     </div>
     <p id="guide">Ziehe die Insel zum Drehen. Mit zwei Fingern kannst du zoomen und verschieben. Tippe auf einen Stein, um seine Maße zu sehen.</p>
@@ -226,6 +240,7 @@ dialog button{font-size:25px;min-width:44px}
         <svg viewBox="0 0 64 64" aria-hidden="true"><g id="needle"><path fill="#b84424" d="M32 17l5 15-5-2-5 2z"/><path fill="#426867" d="M32 47l5-15-5 2-5-2z"/></g><text text-anchor="middle" id="north" fill="currentColor">N</text></svg>
       </button>
       <div id="scale"><div id="km"></div><div id="bar"></div></div>
+      <button id="backToMap" hidden>← Zur Insel</button>
       <button id="detail" hidden aria-label="Teileinformation schließen"><span id="piece"></span><span id="dims"></span></button>
       <div id="tools">
         <div class="group">
@@ -250,6 +265,7 @@ dialog button{font-size:25px;min-width:44px}
     </div>
     <details id="build">
       <summary>Bauschritte und Teile <small>Aktuelle Teile farbig anzeigen</small></summary>
+      <select id="chapter" aria-label="Zum Bauabschnitt springen"></select>
       <section aria-label="Bauschritte">
         <output id="stepNo" for="step"></output>
         <button id="backward" aria-label="Voriger Bauschritt">−</button>
@@ -276,7 +292,8 @@ dialog button{font-size:25px;min-width:44px}
   <p id="dimensions"></p>
   <p>Der blaue Saum folgt der Küste im Noppenraster. Die glatten Fliesen bilden den Schriftzug EIVISSA. Kleine Buchten und schmale Landzungen können dabei verschwinden. „Küstenlinie“ legt die vereinfachten Umrisse aus OpenStreetMap über die Draufsicht. Vergrößere die Ansicht, um einzelne Küstenabschnitte zu vergleichen.</p>
   <p id="note"></p>
-  <p>Der Regler zeigt Schicht für Schicht, wie das Modell aufgebaut ist. Eine Schicht umfasst mehrere Bauschritte. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
+  <p>Das <a href="https://whc.unesco.org/en/list/417/maps/" target="_blank" rel="noopener">UNESCO-Welterbe von Ibiza</a> umfasst vier Teilgebiete. Für die drei Kulturstätten Dalt Vila mit Stadtmauer, die Nekropole Puig des Molins und die phönizische Siedlung sa Caleta gibt es eigene Bauabschnitte. Das Meeresgebiet zwischen Ibiza und Formentera liegt nur teilweise im Ausschnitt und hat kein eigenes Bauwerk. Die Salzbecken an Land liegen in der Pufferzone.</p>
+  <p>Der Regler schneidet das gesamte Modell in horizontalen Schichten. Die Bauschritte folgen dem Bauplan. Auf Sockel und Relief folgen die einzelnen Bauwerke. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
   <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht.</p>
   <p>Gerenderte Ansichten im Web · <a href="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg" target="_blank" rel="noopener">Ganze Insel</a> · <a href="https://open-brick-atlas.github.io/ibiza-skyline/dalt-vila.jpg" target="_blank" rel="noopener">Dalt Vila</a></p>
   <p id="downloads"><a id="ldr" download="ibiza.ldr">LDraw-Modell</a><a id="csv" download="pick-a-brick.csv">Bedarf als CSV</a></p>
@@ -342,18 +359,42 @@ function footprint(){
   $('shadow').setAttribute('d',strips.join(''));
 }
 let visible=[], selected=-1, marks=true, request=0, motion;
-let manual=false, inspecting=false;
+let manual=false, inspecting=false, isolated=false;
+const inChapter=(place,s)=>place.start<=s&&s<=place.ende;
+const chapterAt=s=>places.find(p=>inChapter(p,s));
+function setSolo(active){
+  isolated=active;
+  $('solo').setAttribute('aria-pressed',String(active));
+  $('solo').textContent=active?'Auf der Insel ansehen':'Einzeln ansehen';
+  $('backToMap').hidden=!active;
+  $('layers').hidden=active;
+  $('marks').disabled=active;
+  $('coast').hidden=active||!M.kueste?.length;
+  slice(levels.length);
+}
+function soloMode(active){
+  setSolo(active);
+  if(active){
+    const focus=frames.get(places[selected]);
+    motion=null;view={...start(),...focus.center,e:33,a:24};
+    showStage();
+  }else select(selected);
+}
 function slice(index,progress=null){
   if(inspecting && (progress!==null || index>M.basis))closeJoints(false);
   if(manual && progress===null){$('build').open=false;manual=false;$('layers').hidden=false}
   if(progress!==null) manual=true;
   index=clamp(index,1,levels.length);
   const ceiling=levels[index-1];
+  if(selected>=0&&places[selected].z>ceiling)select(-1);
   layer.value=index;
   surface.fill(-1);height.fill(0);visible=[];
   parts.forEach((p,i)=>{
     const [x,y,z,w,d,h]=p;
-    if(z+h>ceiling || manual&&M.schritte[i]>progress)return;
+    // Neue Bauabschnitte beginnen tiefer als bereits gebaute Dächer.
+    // Im Bauplan zählt nur die Schrittfolge. Die Schnitthöhe gilt im Schichtmodus.
+    if(manual?M.schritte[i]>progress:z+h>ceiling)return;
+    if(isolated&&!inChapter(places[selected],M.schritte[i]))return;
     colors[i]=manual&&M.schritte[i]<progress?[.55,.61,.62]:rgb(p[6]);
     visible.push(i);
     for(let b=y;b<y+d;b++)for(let a=x;a<x+w;a++){
@@ -368,6 +409,7 @@ function slice(index,progress=null){
   $('count').textContent=count(visible.length)+' Teile bis hier';
   $('prev').disabled=index===1;$('next').disabled=index===levels.length;
   $('detail').hidden=true;
+  $('scale').hidden=isolated||manual&&!!chapterAt(progress);
   footprint();
   renderer.update();
   schedule();
@@ -522,7 +564,7 @@ function webgl(gl){
       gl.uniform3f(center,v.x,v.y,v.z);
       gl.uniform2f(scale,2*v.k/v.w,2*v.k/v.h);
       // Bei Nahansichten außerhalb des Bilds liegende Noppen schon vor der Projektion auslassen.
-      if(view.zoom>1.4){
+      if(view.zoom>1.4||manual&&chapterAt(+step.value)){
         const crop=[];
         for(let i=0;i<allButtons.length;i+=9){
           const [x,y]=v.at(allButtons[i],allButtons[i+1],allButtons[i+2]);
@@ -585,13 +627,40 @@ const bounds=parts.map(([x,y,z,w,d,h])=>[
   x+w/2-W/2,y+d/2-D/2,(z+h/2)*elevation+.11-maxZ*elevation*.34,
   w/2,d/2,h*elevation/2+.11
 ]);
+// Eigener Drehpunkt je Bauwerk. Auch ein seitlich gesetzter Turm und das
+// niedrigere Fundament müssen in der Einzelansicht vollständig ins Bild passen.
+function frame(place){
+  const boxes=parts.filter((p,i)=>inChapter(place,M.schritte[i]));
+  const x0=Math.min(...boxes.map(p=>p[0])), x1=Math.max(...boxes.map(p=>p[0]+p[3]));
+  const y0=Math.min(...boxes.map(p=>p[1])), y1=Math.max(...boxes.map(p=>p[1]+p[4]));
+  const z0=Math.min(...boxes.map(p=>p[2]))*elevation;
+  const z1=Math.max(...boxes.map(p=>p[2]+p[5]))*elevation+.22;
+  const center={x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2};
+  // Die Markierung endet auf einer echten Oberfläche nahe der Mitte des
+  // Bauwerks. Bei vergrößerten Ensembles liegt die Ortskoordinate oft am Rand.
+  let anchor, best=Infinity;
+  const roof=new Map();
+  for(const [x,y,z,w,d,h] of boxes){
+    for(let b=y;b<y+d;b++)for(let a=x;a<x+w;a++){
+      roof.set(b*W+a,Math.max(roof.get(b*W+a)||0,(z+h)*elevation+.22));
+    }
+  }
+  for(const [k,top] of roof){
+    const u=k%W+.5,v=Math.floor(k/W)+.5;
+    const distance=Math.hypot(u-center.x,v-center.y,z1-top);
+    if(distance<best){best=distance;anchor=[u,v,top]}
+  }
+  return {center,anchor,z0,bounds:[[0,0,0,(x1-x0)/2,(y1-y0)/2,(z1-z0)/2]]};
+}
+const frames=new Map(places.map(p=>[p,frame(p)]));
 let view=start(), projection;
 function project(){
   const {a,e,x,y,z,zoom}=view,c=Math.cos(a*rad),s=Math.sin(a*rad),u=Math.sin(e*rad),t=Math.cos(e*rad);
   const w=stage.clientWidth,h=stage.clientHeight;
   let rx=0,ry=0;
   const ac=Math.abs(c),as=Math.abs(s);
-  for(const [a,b,z,dx,dy,dz] of bounds){
+  const scope=isolated?frames.get(places[selected]):manual?frames.get(chapterAt(+step.value)):null;
+  for(const [a,b,z,dx,dy,dz] of scope?.bounds||bounds){
     rx=Math.max(rx,Math.abs(a*c-b*s)+dx*ac+dy*as);
     ry=Math.max(ry,Math.abs((a*s+b*c)*u-z*t)+(dx*as+dy*ac)*u+dz*t);
   }
@@ -614,7 +683,7 @@ function render(now){
   const width=Math.round(v.w*ratio),h=Math.round(v.h*ratio);
   if(canvas.width!==width||canvas.height!==h){canvas.width=width;canvas.height=h}
   renderer.draw(v);
-  const [left,top]=v.at(0,0,0);
+  const [left,top]=v.at(0,0,isolated?frames.get(places[selected]).z0:0);
   if(coast){
     // Identische Noppenkoordinaten, gleicher Maßstab und derselbe Ursprung wie im Modell.
     $('outline').setAttribute('transform','matrix('+[v.k,0,0,v.k,left,top].join(' ')+')');
@@ -627,7 +696,7 @@ function render(now){
   const size=[.05,.1,.2,.5,1,2,5,10,20,50].filter(n=>n*1000*v.k/M.meter<Math.min(96,v.w*.17)).at(-1)||.05;
   $('km').textContent=size<1?count(Math.round(size*1000))+' m':count(size)+' km';
   $('bar').style.width=size*1000*v.k/M.meter+'px';
-  $('in').disabled=view.zoom>=12;$('out').disabled=view.zoom<=.75;
+  $('in').disabled=view.zoom>=12;$('out').disabled=view.zoom<=minZoom();
   positionPins(v);
   if(inspecting){
     const [x0,y0]=v.at(0,0,levels[layer.value-1]*elevation);
@@ -671,17 +740,23 @@ function move(to){
   schedule();
 }
 function reset(){
+  if(manual){leaveBuild();return}
   if(inspecting){closeJoints(false);slice(levels.length)}
   select(-1);move(start());
 }
-function north(){select(-1);move({...start(),a:0,e:90})}
+function north(){
+  if(isolated){move({...start(),...frames.get(places[selected]).center,a:0,e:90});return}
+  if(manual){move(stepView(chapterAt(+step.value)));return}
+  select(-1);move({...start(),a:0,e:90});
+}
 function shift(dx,dy,at=project()){
   view.x=clamp(view.x-(dx*at.c+dy*at.s/at.u)/at.k,0,W);
   view.y=clamp(view.y-(-dx*at.s+dy*at.c/at.u)/at.k,0,D);
 }
+function minZoom(){return manual&&chapterAt(+step.value)?0.08:0.75}
 function zoom(factor,x,y){
   motion=null;
-  const k=view.zoom;view.zoom=clamp(k*factor,.75,12);
+  const k=view.zoom;view.zoom=clamp(k*factor,minZoom(),12);
   if(x!=null){
     const v=project(),delta=1-view.zoom/k;
     shift((x-v.w/2)*delta,(y-v.h/2)*delta,v);
@@ -703,7 +778,18 @@ const pins=places.map((place,i)=>{
   $('leaders').append(line);
   return {place,link,pin,line};
 });
+function showStage(){
+  const rect=stage.getBoundingClientRect();
+  const options={block:'start',behavior:reduce?'instant':'smooth'};
+  if(rect.bottom<stage.clientHeight*.7 || (innerWidth<=880&&rect.top>16)){
+    stage.scrollIntoView(options);
+  }else if(selected>=0&&innerWidth>880&&$('heading').getBoundingClientRect().top<0){
+    // Bei einer langen Ortsliste bleibt das Modell rechts am Bildschirmrand stehen.
+    $('explore').scrollIntoView(options);
+  }
+}
 function select(i){
+  if(isolated)setSolo(false);
   if(i>=0&&manual)leaveBuild();
   selected=i;
   $('detail').hidden=true;
@@ -714,32 +800,39 @@ function select(i){
   });
   if(i<0)return;
   const {place:p,link}=pins[i];
-  if(stage.getBoundingClientRect().bottom<stage.clientHeight*.7){
-    stage.scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
-  }
+  showStage();
   $('local').textContent=number(i)+' · '+p.ort;
   $('description').textContent=Array.isArray(p.merkmale)?p.merkmale.join(' '):p.merkmale;
-  const first=levels.findIndex(z=>z>p.sockel)+1,last=levels.indexOf(p.z)+1;
-  $('landmarkStep').textContent=first&&last?'Bauwerk in Schicht '+first+'–'+last:'Oberkante bei '+p.z+' Plattenhöhen';
+  $('placeNote').textContent=p.hinweis||'';
+  $('placeNote').hidden=!p.hinweis;
+  const n=M.schritte.filter(s=>inChapter(p,s)).length;
+  $('landmarkStep').textContent='Schritte '+p.start+'–'+p.ende+' · '+n+(n===1?' Teil':' Teile');
   const list=$('places');
   if(list.scrollWidth>list.clientWidth)list.scrollLeft+=link.getBoundingClientRect().left-list.getBoundingClientRect().left;
   if(levels[layer.value-1]<p.z)slice(levels.length);
   shore(false);marks=true;
-  move({...view,x:p.x,y:p.y,z:p.z*elevation*.75,zoom:stage.clientWidth<600?4.8:3.6,e:Math.min(56,Math.max(36,view.e))});
+  move({...view,...frames.get(p).center,zoom:stage.clientWidth<600?6.6:5.2,e:Math.min(56,Math.max(36,view.e))});
 }
+const pinOffsets=[];
+for(let j=-13;j<=13;j++)for(let i=-13;i<=13;i++)pinOffsets.push([i*14,j*14-34]);
+pinOffsets.sort(([x,y],[u,v])=>Math.hypot(x,y+24)-Math.hypot(u,v+24));
 function positionPins(v){
   const anchors=[];
   $('marks').setAttribute('aria-pressed',String(marks));
   for(const {place,pin,line} of pins){
-    const [x,y]=v.at(place.x,place.y,place.z*elevation+.22);
-    const hide=manual||!marks||place.z>levels[layer.value-1]||x<0||x>v.w||y<0||y>v.h;
+    const [x,y]=v.at(...frames.get(place).anchor);
+    const hide=isolated||manual||inspecting||!marks||place.z>levels[layer.value-1]||
+      x<0||x>v.w||y<0||y>v.h;
     pin.hidden=hide;line.style.display=hide?'none':'';
     if(hide)continue;
-    let px=clamp(x,22,v.w-22),py=clamp(y-34,22,v.h-24);
-    for(let i=0;i<8;i++){
-      const overlap=anchors.some(([a,b])=>Math.hypot(a-px,b-py)<37);
-      if(!overlap)break;
-      px=clamp(x+(i%2===0?1:-1)*36*(1+Math.floor(i/2)),22,v.w-22);
+    // Nah beieinanderliegende Orte (z. B. Dalt Vila und Puig des Molins)
+    // bekommen eigene Treffflächen. Die Werkzeuge am Rand bleiben frei.
+    let px,py;
+    const space=v.w<380?34:v.w<470?38:44;
+    for(const [dx,dy] of pinOffsets){
+      px=clamp(x+dx,22,v.w-22);py=clamp(y+dy,v.w<600?78:100,v.h-86);
+      if(v.w<380&&px<110&&py>v.h-120)continue;
+      if(!anchors.some(([a,b])=>Math.abs(a-px)<space&&Math.abs(b-py)<space))break;
     }
     anchors.push([px,py]);
     pin.style.transform='translate('+(px-22)+'px,'+(py-22)+'px)';
@@ -790,6 +883,13 @@ function inspect(px,py){
 }
 $('detail').onclick=()=>$('detail').hidden=true;
 $('all').onclick=$('home').onclick=reset;
+$('solo').onclick=()=>soloMode(!isolated);
+$('backToMap').onclick=()=>soloMode(false);
+$('begin').onclick=()=>{
+  step.value=places[selected].start;
+  $('build').open=true;
+  showStage();
+};
 $('compass').onclick=$('top').onclick=north;
 $('marks').onclick=()=>{marks=!marks;schedule()};
 $('in').onclick=()=>zoom(1.35);$('out').onclick=()=>zoom(1/1.35);
@@ -843,25 +943,38 @@ canvas.onkeydown=e=>{
 // Die Schrittansicht folgt exakt der Reihenfolge des LDraw-Exports.
 const step=$('step'), nSteps=M.schritte.at(-1);
 step.max=nSteps;
+const chapter=$('chapter');
+chapter.add(new Option('Sockel, Schriftzug und Relief','1'));
+for(const p of [...places].sort((a,b)=>a.start-b.start)){
+  chapter.add(new Option(p.start+'–'+p.ende+' · '+p.name,p.start));
+}
+chapter.onchange=()=>{assemble(+chapter.value);showStage()};
+function stepView(place){
+  return {...start(),a:0,e:90,...(place?{...frames.get(place).center,zoom:.78}:{})};
+}
 function leaveBuild(){
   manual=false;$('build').open=false;
-  $('layers').hidden=false;$('marks').disabled=false;
+  $('layers').hidden=false;$('marks').disabled=false;$('coast').hidden=!M.kueste?.length;
   slice(levels.length);reset();
 }
 function assemble(s){
   s=clamp(s,1,nSteps);step.value=s;
+  select(-1);shore(false);
+  const place=chapterAt(s);
+  chapter.value=place?.start||1;
   const rows=parts.filter((p,i)=>M.schritte[i]===s);
   const ceiling=Math.max(...rows.map(p=>p[2]+p[5]));
-  $('layers').hidden=true;$('marks').disabled=true;
+  $('layers').hidden=true;$('marks').disabled=true;$('coast').hidden=true;
   $('stepNo').textContent=s+' / '+nSteps;
   $('backward').disabled=s===1;$('forward').disabled=s===nSteps;
   const flat=rows.filter(p=>tiles.has(p[7])).length;
-  $('buildhint').textContent='Schicht '+(levels.indexOf(ceiling)+1)+' · '+rows.length+(rows.length===1?' neues Teil':' neue Teile')+
-    (flat?' · Schriftzug EIVISSA · '+flat+(flat===1?' Fliese':' Fliesen'):ceiling<=M.basis?' · Sockel':'');
+  const title=place?place.name+' · '+(s-place.start+1)+' / '+(place.ende-place.start+1):
+    flat?'Schriftzug EIVISSA':ceiling<=M.basis?'Sockel':'Relief';
+  $('buildhint').textContent=title+' · Schicht '+(levels.indexOf(ceiling)+1)+' · '+rows.length+
+    (rows.length===1?' neues Teil':' neue Teile');
   $('materials').replaceChildren();
-  select(-1);shore(false);
   slice(levels.indexOf(ceiling)+1,s);
-  motion=null;view={...start(),a:0,e:90};
+  motion=null;view=stepView(place);
   for(const [x,y,z,w,d,h,col,eid] of rows){
     const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('i');
     c.style.backgroundColor=col;
@@ -874,7 +987,7 @@ function assemble(s){
       const active=b.getAttribute('aria-pressed')!=='true';
       for(const q of $('materials').querySelectorAll('button'))q.setAttribute('aria-pressed','false');
       b.setAttribute('aria-pressed',String(active));
-      move({...start(),a:0,e:90,...(active?{x:x+w/2,y:y+d/2,zoom:Math.min(11,54/Math.max(w,d))}:{})});
+      move({...stepView(place),...(active?{x:x+w/2,y:y+d/2,zoom:place?1.5:Math.min(11,54/Math.max(w,d))}:{})});
       if(stage.getBoundingClientRect().bottom<stage.clientHeight*.65)stage.scrollIntoView({block:'start'});
     };
     li.append(b);$('materials').append(li);
@@ -942,6 +1055,7 @@ function showJoint(){
 joints.ontoggle=()=>{
   if(joints.open){
     if(manual)leaveBuild();
+    if(isolated)select(-1);
     inspecting=true;
     $('risks').removeAttribute('hidden');
     chooser.value='-1';showJoint();
