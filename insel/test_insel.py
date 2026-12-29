@@ -1,0 +1,244 @@
+"""Prüfung der gespeicherten Dateien, einschließlich Geometrie und Ausfalltests."""
+
+import math
+import unittest
+from collections import Counter
+
+from bauen import (
+    BASIS,
+    DSM,
+    FARBEN,
+    HIER,
+    KATALOG,
+    META,
+    OSM,
+    PALETTE,
+    B,
+    T,
+    baue,
+    bestand,
+    export,
+    gestalte,
+    lade,
+    relief,
+    verbund,
+    vorschau,
+)
+from skyline.pruefung import pruefe_ldraw
+
+ORDNER = HIER / "modell"
+
+
+def check(ok, text):
+    if not ok:
+        raise ValueError(text)
+
+
+def platten(plan):
+    """Plan nach Noppenlagen auflösen. Lücken, doppelte Belegung und fehlende Auflage erkennen."""
+    schichten = {}
+    nummern = {}
+    folge = Counter()
+    oben = 0
+    for s, seite in enumerate(plan["pages"], 1):
+        check(s == seite["s"] and 0 < len(seite["items"]) <= 16, "Schrittfolge")
+        for nr, x, y, b, t, z in seite["items"]:
+            check(z in {oben, oben + 1} and z > 0, "Reihenfolge der Lagen")
+            oben = z
+            check(0 <= x < x + b <= B and 0 <= y < y + t <= T, "Außerhalb des Rasters")
+            check(
+                KATALOG[nr] == plan["parts"][nr]
+                and KATALOG[nr][0] == f"Plate {min(b, t)} × {max(b, t)}",
+                "Teileform",
+            )
+            f = schichten.setdefault(z, {})
+            id = len(nummern)
+            nummern[id] = nr
+            folge[nr] += 1
+            for i in range(x, x + b):
+                for j in range(y, y + t):
+                    check((i, j) not in f, "Überlappung")
+                    check(z == 1 or (i, j) in schichten[z - 1], "Freie Unterseite")
+                    f[i, j] = id
+    check(set(folge) == set(plan["parts"]), "Unbenutzte Teile")
+    return schichten, nummern, folge
+
+
+def fugen(plan):
+    schichten, _, _ = platten(plan)
+    kreuz, gleich, stifte = 0, 0, 0
+    for z, lage in schichten.items():
+        oben = schichten.get(z + 1, {})
+        for (x, y), nr in lage.items():
+            for n in ((x + 1, y), (x, y + 1)):
+                if n in lage and nr != lage[n] and n in oben and (x, y) in oben:
+                    if oben[x, y] == oben[n]:
+                        kreuz += 1
+                    else:
+                        gleich += 1
+        stifte += len(lage)
+    return kreuz, gleich, stifte
+
+
+def zusammenhang(feld, nachbarn):
+    offen = set(feld)
+    stapel = [offen.pop()]
+    while stapel:
+        for q in nachbarn(stapel.pop()):
+            if q in offen:
+                offen.remove(q)
+                stapel.append(q)
+    return not offen
+
+
+def gepruefter_verband(schichten):
+    # Klemmkontakt ist nur vertikal möglich. Jeder Graphknoten steht für ein eigenes Teil.
+    graph = {}
+    for z, feld in schichten.items():
+        for punkt, nr in feld.items():
+            graph.setdefault(nr, set())
+            if z > 1:
+                unten = schichten[z - 1][punkt]
+                graph[nr].add(unten)
+                graph[unten].add(nr)
+        if z in (2, len(schichten)):
+            check(zusammenhang(graph, graph.get), f"Getrennte Baugruppen nach Lage {z}")
+
+
+def geometrie(plan, ldraw):
+    """Vom lokalen LDraw-Ursprung über alle Matrizen zurück zu Noppen und Schritt."""
+    pruefe_ldraw(plan, ldraw, FARBEN)
+    formate = {}
+    erwartet = Counter()
+    for seite in plan["pages"]:
+        for nr, x, y, b, t, z in seite["items"]:
+            _, c, _, part = KATALOG[nr]
+            formate[part + ".dat"] = max(b, t), min(b, t)
+            erwartet[seite["s"], x, y, b, t, z, FARBEN[c], part + ".dat"] += 1
+    ist = Counter()
+    schritt = 1
+    for zeile in ldraw.splitlines():
+        p = zeile.split()
+        if p[:2] == ["0", "STEP"]:
+            schritt += 1
+        elif p[0] == "1":
+            mx, my, mz, *m = map(int, p[2:-1])
+            check(m in ([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, -1, 0, 1, 0, 1, 0, 0]), "Drehmatrix")
+            w, d = formate[p[-1]]
+            b, t = (w, d) if m[0] else (d, w)
+            x, y, z = 1 + mx / 20 - b / 2, 3 + mz / 20 - t / 2, -my / 8
+            ist[schritt, x, y, b, t, z, int(p[1]), p[-1]] += 1
+    check(ist == erwartet, "LDraw-Position oder Orientierung")
+
+
+class Insel(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.lagen, cls.orte = gestalte()
+        cls.plan = bestand.lesen(ORDNER / "plan.json")
+        cls.schichten, cls.nummern, cls.bedarf = platten(cls.plan)
+
+    def test_geografie(self):
+        land = {(x, y) for y, row in enumerate(OSM["land"]) for x, v in enumerate(row) if v}
+        haupt = {p for p in land if OSM["land"][p[1]][p[0]] == 1}
+        self.assertEqual(META["meter"], 400)
+        self.assertEqual(len(haupt), 3551)
+        self.assertTrue(
+            zusammenhang(
+                haupt,
+                lambda p: ((p[0] + i, p[1] + j) for i, j in [(0, 1), (0, -1), (1, 0), (-1, 0)]),
+            )
+        )
+        self.assertEqual(land, set(self.schichten[BASIS + 1]))
+        self.assertEqual(len(land), 3564)
+        self.assertEqual(len(lade("kueste")), 4)
+        for y in range(T):
+            for x in range(B):
+                f = OSM["anteil"][y][x]
+                if f != 500:
+                    self.assertEqual(f > 500, (x, y) in land)
+                if (x, y) in land:
+                    self.assertGreater(DSM["anzahl"][y][x], 0)
+                    self.assertLessEqual(DSM["mittel_dm"][y][x], DSM["maximum_dm"][y][x])
+        # Numerische Kontrolle der Flächenüberdeckung aus den gerundeten Noppenanteilen.
+        schnitt = sum(OSM["anteil"][y][x] for x, y in haupt) / 1000 * 400**2
+        iou = schnitt / (META["flaechen_m2"][0] + len(haupt) * 400**2 - schnitt)
+        self.assertAlmostEqual(iou, META["iou"], places=4)
+        self.assertGreater(iou, 0.97)
+        hoch = relief()
+        self.assertEqual(max(hoch, key=hoch.get), (24, 60))
+        self.assertEqual(hoch[24, 60], 16)
+        self.assertEqual(hoch[8, 72], 9)
+        self.assertEqual(hoch[52, 82], 1)
+        pos = lade("positionen")
+        self.assertEqual(len(self.orte), 9)
+        for o in self.orte:
+            u, v = pos[o["id"]]
+            self.assertIn((int(u), int(v)), haupt)
+            self.assertLessEqual(math.hypot(u - o["x"], v - o["y"]), math.sqrt(0.5))
+            self.assertGreaterEqual(len(o["quellen"]), 2)
+
+    def test_verbund_und_farbe(self):
+        self.assertEqual(len(self.schichten), len(self.lagen))
+        gepruefter_verband(self.schichten)
+        result = verbund.analysiere(self.plan, KATALOG)
+        self.assertEqual(result["geprueft"], sum(self.bedarf.values()))
+        self.assertFalse(result["kandidaten"])
+        boden = relief()
+        for z, (_, lage) in enumerate(self.lagen, 1):
+            self.assertEqual(lage.keys(), self.schichten[z].keys())
+            for p, farbe in lage.items():
+                nr = self.nummern[self.schichten[z][p]]
+                # Nur die verdeckten, beige geplanten Innenzellen dürfen anders gefärbt werden.
+                if z <= BASIS or z >= BASIS + boden[p] or farbe != "T":
+                    self.assertEqual(KATALOG[nr][1], PALETTE[farbe])
+
+    def test_ldraw(self):
+        ldr = (ORDNER / "ibiza.ldr").read_text(encoding="utf-8")
+        geometrie(self.plan, ldr)
+        with self.assertRaisesRegex(ValueError, "LDraw-Position"):
+            geometrie(self.plan, ldr.replace("1 71 140 -8 ", "1 71 160 -8 ", 1))
+
+    def test_csv_und_fehlen_einer_sorte(self):
+        ist = bestand.importiere((ORDNER / "pick-a-brick.csv").read_text())
+        self.assertEqual(ist, self.bedarf)
+        self.assertEqual((len(ist), sum(ist.values())), (64, 3567))
+        self.assertFalse(bestand.abgleich(self.plan, ist))
+        self.assertEqual(ist.pop("346028"), 29)
+        (diff,) = bestand.abgleich(self.plan, ist)
+        self.assertEqual((diff["element"], diff["fehlt"]), ("346028", 29))
+        self.assertEqual(
+            diff["fehlt_ab"],
+            next(s["s"] for s in self.plan["pages"] if any(p[0] == "346028" for p in s["items"])),
+        )
+
+    def test_neubau(self):
+        neu = baue(self.lagen)
+        self.assertEqual(neu, self.plan)
+        for name, inhalt in export(neu).items():
+            self.assertEqual((ORDNER / name).read_bytes(), inhalt.encode("utf-8"))
+        vorlage = (HIER / "ansicht.html").read_text(encoding="utf-8")
+        self.assertEqual(vorlage.count("__MODELL__"), 1)
+        m = vorschau(neu, self.orte)
+        self.assertEqual(len(m["teile"]), len(m["schritte"]))
+        self.assertEqual(Counter(t[-1] for t in m["teile"]), self.bedarf)
+        self.assertEqual(len(m["orte"]), 9)
+
+    def test_optimierung(self):
+        roh = baue(self.lagen, optimieren=False)
+        basis, _, mengen = platten(roh)
+        vorher = fugen(roh)
+        nachher = fugen(self.plan)
+        print(
+            f"Ohne bzw. mit Streifensuche: {sum(mengen.values())} / {sum(self.bedarf.values())} Teile, "
+            f"überbrückt / durchgehend / Noppen {vorher} → {nachher}"
+        )
+        self.assertEqual(
+            [f.keys() for f in basis.values()], [f.keys() for f in self.schichten.values()]
+        )
+        self.assertGreater(sum(mengen.values()), sum(self.bedarf.values()))
+        self.assertLess(nachher[1], vorher[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

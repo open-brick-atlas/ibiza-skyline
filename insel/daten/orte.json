@@ -1,0 +1,128 @@
+[
+  {
+    "id": "dalt-vila",
+    "name": "Catedral de Santa Maria und Bastionen von Dalt Vila",
+    "lat": 38.90666,
+    "lon": 1.43670,
+    "ort": "Eivissa",
+    "merkmale": "Über dem Mauerring mit vorspringenden Bastionen steht die Kathedrale. Ihr Glockenturm hat einen trapezförmigen Grundriss, zwei durch Gesimse gegliederte Abschnitte und ein pyramidenförmiges Dach.",
+    "quellen": [
+      "https://mapcarta.com/es/W173542977",
+      "https://www.openstreetmap.org/way/173542977",
+      "https://turismo.eivissa.es/catedral-e-iglesias/-/asset_publisher/Vr5mp5ZlvClD/content/catedral",
+      "https://en.ibiza.travel/listing/walls-and-bastions-of-dalt-vila/31716101/"
+    ],
+    "hinweis": "Der Bezugspunkt liegt auf der Kathedrale. Er markiert das gesamte Ensemble nur symbolisch."
+  },
+  {
+    "id": "ses-portes",
+    "name": "Torre de ses Portes",
+    "lat": 38.83220,
+    "lon": 1.40583,
+    "ort": "Ses Salines, Sant Josep de sa Talaia",
+    "merkmale": "Leicht nach oben verjüngter Wehrturm an der Südspitze. Über den beiden Geschossen liegt eine offene Plattform. Türen führen sowohl ins Erdgeschoss als auch ins Obergeschoss.",
+    "quellen": [
+      "https://mapcarta.com/es/W620648260",
+      "https://www.openstreetmap.org/way/620648260",
+      "https://www.santjosep.net/ver/patrimonio/torre-ses-portes/"
+    ]
+  },
+  {
+    "id": "savinar",
+    "name": "Torre des Savinar",
+    "lat": 38.87418,
+    "lon": 1.22837,
+    "ort": "Cap des Jueu, Sant Josep de sa Talaia",
+    "merkmale": "Runder Wachturm auf einer hohen Klippe südlich der Cala d’Hort. Von hier aus sieht man die vorgelagerten Felsen Es Vedrà und Es Vedranell.",
+    "quellen": [
+      "https://mapcarta.com/W507790845",
+      "https://www.openstreetmap.org/way/507790845",
+      "https://en.ibiza.travel/listing/tower-of-es-savinar-or-tower-of-cap-des-jueu/26709101/",
+      "https://www.santjosep.net/descubre-las-torres-de-defensa-de-sant-josep-en-ibiza/"
+    ]
+  },
+  {
+    "id": "sant-josep",
+    "name": "Església de Sant Josep",
+    "lat": 38.92208,
+    "lon": 1.29310,
+    "ort": "Sant Josep de sa Talaia",
+    "merkmale": "Hohe weiß getünchte Kirche mit Glockengiebel. Drei Rundbögen öffnen die Vorhalle zum Platz. Ein weiterer Bogengang läuft seitlich zum Pfarrhaus.",
+    "quellen": [
+      "https://mapcarta.com/es/W241623591",
+      "https://www.openstreetmap.org/way/241623591",
+      "https://www.santjosep.net/de/la-iglesia-sant-josep/"
+    ]
+  },
+  {
+    "id": "sant-antoni",
+    "name": "Ou de Colom",
+    "lat": 38.97987,
+    "lon": 1.30603,
+    "ort": "Sant Antoni de Portmany",
+    "merkmale": "Das sechs Meter hohe Denkmal am Ortseingang hat die Form eines aufrecht stehenden Eis. In seiner Öffnung sitzt ein eisernes Modell des Schiffs Santa María.",
+    "quellen": [
+      "https://mapcarta.com/N1889765101",
+      "https://www.openstreetmap.org/node/1889765101",
+      "https://visit.santantoni.net/que-hacer/pueblos-y-zonas/sant-antoni-de-portmany/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/monumento-al-descubrimiento-de-america-huevo-de-colon/"
+    ]
+  },
+  {
+    "id": "sant-miquel",
+    "name": "Església de Sant Miquel",
+    "lat": 39.05726,
+    "lon": 1.43826,
+    "ort": "Sant Miquel de Balansat, Sant Joan de Labritja",
+    "merkmale": "Wehrkirche auf einem Hügel über dem Dorf. Zwei seitliche Kapellen geben dem Bau einen T-förmigen Grundriss. Vor dem Hauptschiff liegt ein weiter Hof mit Bögen.",
+    "quellen": [
+      "https://mapcarta.com/es/N1073138522",
+      "https://www.openstreetmap.org/node/1073138522",
+      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-sant-miquel/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/sant-miquel-de-balanzat/"
+    ]
+  },
+  {
+    "id": "portinatx",
+    "name": "Torre de Portinatx",
+    "lat": 39.11193,
+    "lon": 1.50839,
+    "ort": "Portinatx, Sant Joan de Labritja",
+    "merkmale": "Kegelförmig verjüngter Wachturm der Nordküste mit zwei Geschossen und flacher Aussichtsplattform. Eine Treppe verläuft teilweise in der dicken Mauer.",
+    "quellen": [
+      "https://mapcarta.com/25726178",
+      "https://www.openstreetmap.org/way/215368582",
+      "https://en.ibiza.travel/listing/tower-of-portinatx/26714101/",
+      "https://www.ibiza5sentidos.es/visita-ibiza/torre-de-portinatx/"
+    ],
+    "hinweis": "Nur rund 2,2 Kilometer Luftlinie vom Leuchtturm entfernt. Auf einem groben Raster können sich die beiden Signaturen überschneiden."
+  },
+  {
+    "id": "moscarter",
+    "name": "Far des Moscarter",
+    "lat": 39.1176227,
+    "lon": 1.5326427,
+    "ort": "Punta des Moscarter bei Portinatx, Sant Joan de Labritja",
+    "merkmale": "Schlanker Betonturm mit schwarz-weißen Spiralbändern und einer Laterne. Die Feuerhöhe über dem Turmfuß beträgt 52 Meter. Ein Wärterhaus fehlt.",
+    "quellen": [
+      "https://www.farsdebalears.com/es/faro/faro-del-moscarter?language_content_entity=es",
+      "https://en.ibiza.travel/listing/es-moscarter-lighthouse/31732101/"
+    ],
+    "hinweis": "Koordinate nach dem Leuchtturmverzeichnis der Hafenbehörde. Die Zahl der Dezimalstellen beschreibt die Quellenangabe, keine vermessene Genauigkeit."
+  },
+  {
+    "id": "puig-de-missa",
+    "name": "Església de Santa Eulària am Puig de Missa",
+    "lat": 38.98394,
+    "lon": 1.52908,
+    "ort": "Santa Eulària des Riu",
+    "merkmale": "Wehrkirche auf dem Hügel. Der steinsichtige Wehrturm hebt sich von den weißen Wänden ab. Zum Ensemble gehören eine Kapellenkuppel, ein Glockenaufsatz und eine Vorhalle mit Bögen.",
+    "quellen": [
+      "https://mapcarta.com/W108601415",
+      "https://www.openstreetmap.org/way/108601415",
+      "https://www.ibiza5sentidos.es/visita-ibiza/iglesia-de-santa-eularia-puig-de-missa/",
+      "https://ibiza.travel/wp-content/uploads/2014/06/2021-feel-ibiza-eng.pdf#page=21"
+    ],
+    "hinweis": "Bezugspunkt der Kirche, nicht der Gipfelmarkierung."
+  }
+]

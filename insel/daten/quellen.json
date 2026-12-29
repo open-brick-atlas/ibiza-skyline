@@ -1,0 +1,22 @@
+{
+  "Copernicus_DSM_COG_10_N38_00_E001_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_E001_00_DEM/Copernicus_DSM_COG_10_N38_00_E001_00_DEM.tif",
+    "sha256": "6d3ce0ad8f68b9757d8fd4cc2d275222512b0a7fc7c34035468873d26b9f007b"
+  },
+  "Copernicus_DSM_COG_10_N38_00_E001_00_WBM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_E001_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N38_00_E001_00_WBM.tif",
+    "sha256": "b8f61e4e67954445676f97aea6d402d9f32d80aeea053b1bc8753d597be5b8c2"
+  },
+  "Copernicus_DSM_COG_10_N39_00_E001_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N39_00_E001_00_DEM/Copernicus_DSM_COG_10_N39_00_E001_00_DEM.tif",
+    "sha256": "fc55a7492d1eddfd4f2775f601bd246deff55c297a4b59e14837eb1ebd70b137"
+  },
+  "Copernicus_DSM_COG_10_N39_00_E001_00_WBM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N39_00_E001_00_DEM/AUXFILES/Copernicus_DSM_COG_10_N39_00_E001_00_WBM.tif",
+    "sha256": "26f0cc10b643dc9a5f044fa34214c540939e831e0cafedd4e2f68305304d351a"
+  },
+  "islas-baleares-261228.osm.pbf": {
+    "url": "https://download.geofabrik.de/europe/spain/islas-baleares/islas-baleares-261228.osm.pbf",
+    "sha256": "3a2c1a3e5ed06acefeff7f8f8b4afa223f0fb0509ae1747d7c12ad153be7e13a"
+  }
+}

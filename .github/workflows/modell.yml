@@ -6,8 +6,8 @@ permissions:
 
 jobs:
   modell:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
@@ -25,3 +25,27 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/.ci/skyline-toolset
         run: python3 pruefen.py
+      - name: Inselrelief, Noppenverbund und zugehörige Bestellliste prüfen
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.ci/skyline-toolset
+        run: |
+          python3 -m unittest discover -s insel -v
+          python3 insel/bauen.py ausgabe/insel
+          python3 -m skyline abgleich --plan insel/modell/plan.json insel/modell/pick-a-brick.csv
+          python3 -m skyline verbund --plan insel/modell/plan.json --katalog insel/daten/katalog.json --streng
+      - name: Ansicht, 233 Bauschritte und beide Downloads im Browser testen
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          python3 insel/ansicht_test.py ausgabe/insel/Ibiza-Skyline.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Ibiza-Skyline
+          path: |
+            ausgabe/insel/Ibiza-Skyline.html
+            ausgabe/insel/ibiza.ldr
+            ausgabe/insel/pick-a-brick.csv
+            ausgabe/insel/plan.json
+            insel/README.md
+          if-no-files-found: error
+          retention-days: 30

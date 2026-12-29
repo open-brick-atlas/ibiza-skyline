@@ -1,64 +1,49 @@
-# Ibiza · eine Skyline-Skizze
+# Ibiza · Eivissa
 
-[Open Brick Atlas](https://github.com/open-brick-atlas) · [Werkzeuge](https://github.com/open-brick-atlas/skyline-toolset) · [Juist](https://github.com/uwarring82/juist-skyline)
+[Open Brick Atlas](https://github.com/open-brick-atlas) · [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset) · [Juist](https://github.com/uwarring82/juist-skyline)
 
-Eine kleine Bucht, Pinien, ein weißes Haus und ein rotes Dach auf **10 × 6 Noppen**. Dieses frei entworfene Motiv zeigt, wie aus einem Farbraster ein prüfbarer Bauplan entsteht. Es enthält keine vermessene Küstenlinie und bildet keinen bestimmten Ort auf Ibiza ab.
+![Das Gesamtmodell von Südosten mit den Bergen im Südwesten, der Bucht von Sant Antoni und dem Leuchtturm im Norden](insel/ibiza.jpg)
 
-[3D-Modell für LDraw](modell/modell.ldr) · [Bauplan](modell/plan.json) · [Bestellliste](modell/pick-a-brick.csv) · [Farbraster](ibiza.json)
+Die ganze Hauptinsel mit ihren Buchten, den Höhenzügen im Norden und Westen und den Salinen im Süden. Neun vergrößerte Bauwerke dienen der Orientierung. Vor der Küste liegen sa Conillera, Es Vedrà und Tagomago.
 
-| Schritt | Motiv | Art | Belegte Noppen | Teile |
-|---|---|---|---:|---:|
-| 1 | Mittelmeer | Platte | 60 | 1 |
-| 2 | Sandbucht | Platte | 25 | 7 |
-| 3 | Pinien und Altstadt | Stein | 15 | 5 |
-| 4 | Dach | Platte | 6 | 3 |
+**112 × 88 Noppen** · 89,6 × 70,4 cm · **3.567 Platten** in 64 Sorten · 19 Lagen · 233 Bauschritte
 
-Die 16 Teile verteilen sich auf zwölf Elementnummern. Der [Katalog](katalog.json) umfasst 56 rechteckige Teile in den verwendeten Kombinationen aus Farbe und Bauart. Jede Zeile des Rasters entspricht einer Noppenreihe. Ein Punkt lässt die darunterliegende Lage frei. Jede Lage muss vollständig aufliegen.
+[3D-Modell in LDraw](insel/modell/ibiza.ldr) · [Teilebedarf als CSV](insel/modell/pick-a-brick.csv) · [Bauplan](insel/modell/plan.json) · [Geodaten und Prüfungen](insel/README.md)
 
-## Lokal nachbauen und prüfen
+## Die Insel erkunden
 
-Die Werkzeuge liegen im separaten Projekt [skyline-toolset](https://github.com/open-brick-atlas/skyline-toolset). Die folgenden Befehle gelten im Stammverzeichnis dieses Projekts mit Python 3.12. Wer beide Projekte bereits nebeneinander liegen hat, kann direkt `python3 pruefen.py` ausführen. Für einen frischen Checkout holt diese Folge genau die in [GitHub Actions](.github/workflows/modell.yml) festgelegte Werkzeugversion.
+Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml?query=branch%3Afeature%2Finselrelief) enthält nach einem erfolgreichen Lauf die eigenständige Datei `Ibiza-Skyline.html`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
+
+- **Küstenlinie** legt den vereinfachten OSM-Umriss über die Draufsicht. Heranzoomen zeigt, welche Buchten auf dem Raster erhalten bleiben.
+- **Orte entdecken** führt zur Kathedrale und den Bastionen von Dalt Vila, zum Far des Moscarter und sieben weiteren Bauwerken.
+- **Bauschritte und Teile** zeigt bis zu 16 neue Platten pro Schritt in Farbe. Die Liste nennt Elementnummern und Einbaupositionen. Ein Klick springt zur gewählten Platte.
+- **Modell & Quellen** bietet LDraw-Modell, CSV und die Quellen zu den Bauwerken.
+
+![Die Salinen und der Torre de ses Portes im Vordergrund, dahinter die Kathedrale und die Stadtmauer von Dalt Vila](insel/dalt-vila.jpg)
+
+## Was der Maßstab leistet
+
+Eine Noppe steht für 400 m in beiden horizontalen Richtungen. Die Hauptinsel belegt 3.551 Noppen. Ihr Raster und das Küstenpolygon erreichen eine Schnittfläche von 97,35 % ihrer Vereinigungsfläche. Schmale Landzungen, kleine Buchten und winzige Inseln gehen teils verloren. Höhen sind fünffach überhöht. Die Bauwerke zeigen ausgewählte Merkmale an den zugehörigen Standorten und haben eigene Proportionen.
+
+**Stand des Entwurfs.** Die Geometrie, der gemeinsame Noppenverbund und der rechnerische Bedarf sind geprüft. Der Probebau und der Abgleich der Elementnummern mit einem tatsächlich verfügbaren Warenkorb stehen aus. Die Grundfläche ist groß. Auf einer ebenen, festen Unterlage bauen und beim Transport flächig unterstützen.
+
+## Selbst erzeugen
+
+Vom Projektstamm mit Python 3.12 ausführen. Die zweite Zeile stellt dieselbe Version des externen Werkzeugs wie in der CI ein. Bei vorhandenem Checkout den ersten Befehl überspringen und vor dem Versionswechsel eigene Änderungen sichern.
 
 ```sh
 git clone https://github.com/open-brick-atlas/skyline-toolset.git ../skyline-toolset
-git -C ../skyline-toolset checkout --detach "$(awk '/^[[:space:]]*ref:/ {print $2}' .github/workflows/modell.yml)"
-python3 pruefen.py
+git -C ../skyline-toolset checkout --detach "$(awk '/^ +ref:/ {print $2; exit}' .github/workflows/modell.yml)"
+python3 -m unittest discover -s insel -v
+python3 insel/bauen.py ausgabe/insel
 ```
 
-[Die Prüfung](pruefen.py) rekonstruiert aus jedem verbauten Teil die belegten Noppen und deren Farbe. Sie vergleicht alle vier Flächen mit dem Raster, kontrolliert Höhen, Überlappungen, Auflage, Noppenbilder und Stückzahlen. Danach gleicht das Werkzeug den Plan mit der LDraw-Datei ab, prüft den Teilebedarf und sucht nach möglichen Zusammenlegungen im selben Schritt. Der abschließende Neubau in einem temporären Verzeichnis muss alle drei Dateien in `modell/` bytegenau reproduzieren. Die CI besitzt nur Leserechte.
+Der Zielordner muss neu sein. Die Geodaten sind auf das Noppenraster verdichtet und liegen im Repository. Für diesen Schritt sind keine weiteren Downloads nötig. Die ältere [16-Teile-Skizze](SKIZZE.md) bleibt als kleiner Testfall unter `modell/` erhalten. Nur die Dateien in `insel/modell/` gehören zum Gesamtmodell.
 
-Für Änderungen an `ibiza.json` zuerst eine Variante in einem **neuen** Verzeichnis erzeugen und prüfen.
+## Quellen und Nutzung
 
-```sh
-export PYTHONPATH="../skyline-toolset"
-python3 -m skyline entwurf ibiza.json --katalog katalog.json --ziel ausgabe/variante
-python3 -m skyline verbund --plan ausgabe/variante/plan.json --katalog katalog.json --streng
-python3 -m skyline abgleich --plan ausgabe/variante/plan.json ausgabe/variante/pick-a-brick.csv
-```
+Küste und Landnutzung © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL 1.0, via [Geofabrik](https://download.geofabrik.de/europe/spain/islas-baleares.html). Höhen und Wasserflächen aus [Copernicus GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/readme.html).
 
-Die Referenzwerte für Maße, Lagen, Teile und Farben gehören zu dieser Skizze. Bei einer bewussten Modelländerung die Abweichungen prüfen, anschließend die Referenzdateien und die betroffenen Erwartungen anpassen.
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
-## Vom Modell zum Bautisch
-
-Die CSV enthält den Modellbedarf. Um eine gelieferte Menge zu prüfen, pro Elementnummer den tatsächlichen Bestand als `elementId,quantity` unter `privat/bestand.csv` erfassen. Fehlende Positionen weglassen. Bei mehreren getrennten Lieferungen können mehrere Dateien angegeben werden. Der Ordner `privat/` ist von Git ausgenommen.
-
-```sh
-PYTHONPATH=../skyline-toolset python3 -m skyline abgleich --plan modell/plan.json privat/bestand.csv --fehlteile privat/fehlteile.csv
-```
-
-Abweichungen liefern einen Fehlerstatus und zeigen den ersten betroffenen Schritt. Vor einer Bestellung Verfügbarkeit, Elementnummern und tatsächlich übernommenen Warenkorb abgleichen. Der Katalog enthält keine Lagerbestände.
-
-Größere Rechtecke und versetzte Fugen sind Entwurfshilfen. Das Verfahren sucht lokal und kann eine bessere Gesamtlösung übersehen. Eine vollständige Auflage allein garantiert weder Zusammenhalt noch Transportfestigkeit. Ein physischer Probebau steht aus.
-
-## Nächste Schritte für eine geografische Fassung
-
-1. **Ausschnitt festlegen.** Gesamtinsel oder Hafen von Eivissa wählen, Modellbreite, Nordrichtung und zulässige Höhenüberhöhung festhalten.
-2. **Quellen dokumentieren.** Küstenlinie, Geländehöhen und Gebäude mit Datenstand, räumlicher Auflösung, Lizenz und Prüfsumme getrennt erfassen. Für die Verarbeitung ein gemeinsames metrisches Koordinatensystem festlegen.
-3. **Auf Noppen abbilden.** Küstenzellen nach einem dokumentierten Flächenanteil belegen, Höhen quantisieren und kleine Buchten sowie markante Gebäude kontrollieren. Künstlerische Anpassungen getrennt von den Ausgangsdaten führen.
-4. **Probe bauen.** Bauabschnitte, wirksame Fugenüberdeckung und Verfügbarkeit am Modell prüfen. Rückmeldungen zu fehlenden Teilen und Schwachstellen als reproduzierbare Prüffälle ergänzen.
-
-## Herkunft und Lizenz
-
-Die Skizze entstand als [synthetisches Beispiel](https://github.com/uwarring82/juist-skyline/blob/d069e19c19f277ee49dd6ceb98892684ab22859b/beispiele/ibiza.json) im Projekt Juist Skyline von uwarring82. Die Katalogauswahl stammt aus dem Feld `parts` des [Juister Bauplans](https://github.com/uwarring82/juist-skyline/blob/9a4cb840a389f5b3b75b27d027a20f4d448fc126/quelle/plan.json). Übernommen wurden rechteckige Standardplatten und Standardsteine der benötigten Farbgruppen. Das 3D-Modell verweist auf LDraw-Teilenummern. Die Teilebibliothek ist separat erhältlich.
-
-Programmcode unter [MIT](LICENSE), eigene Texte und Skizze unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). LEGO® ist eine Marke der LEGO Gruppe, die dieses unabhängige Projekt weder sponsert noch autorisiert oder unterstützt.
+Programmcode unter [MIT](LICENSE), eigene Texte und Entwurfsbeiträge unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Datenquellen und Bedingungen](insel/README.md) bleiben gesondert ausgewiesen. LEGO® ist eine Marke der LEGO Gruppe. Dieses unabhängige Projekt wird von ihr weder gesponsert noch autorisiert oder unterstützt.
