@@ -64,16 +64,59 @@ h1{font:normal clamp(70px,6.6vw,112px)/1 var(--serif);letter-spacing:-.06em;marg
 #shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1;filter:blur(9px);pointer-events:none}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
+#engine{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#model{position:relative}
+#stage.terrain{background:radial-gradient(ellipse,#d1e4dc 10%,#c2dfe8 65%,#add2e2);border-radius:16px}
+#stage.terrain:before{display:none}
+#mapModes{position:absolute;left:8px;top:20px;display:flex;gap:7px}
+#terrain,#modeToggle button,#peaks button{
+  display:flex;align-items:center;gap:6px;border-radius:24px;padding:0 12px;
+  font-size:13px;font-weight:600;background:var(--glass);border:1px solid var(--line)
+}
+#terrain[aria-pressed=true],#modeToggle button[aria-pressed=true],#peaks button[aria-pressed=true]{
+  background:var(--ink);color:white;border-color:transparent
+}
+#terrainInfo{border-top:1px solid var(--line);padding:11px 0 16px}
+#terrainInfo .row,#peaks,#modeToggle{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#terrainInfo p,#rasterNote{font-size:13px;color:var(--muted);margin:7px 0}
+#terrainInfo strong,#ratio{font-size:14px}
+#peaks button{font-size:12px;padding:0 9px;border-color:var(--sea);color:var(--sea)}
+#peaks button:hover,#modeToggle button:hover,#terrain:hover{background:var(--sea);color:white}
+#legend{display:flex;gap:8px;align-items:center;font-size:12px}
+#heightColors{width:125px;height:7px;border-radius:4px;box-shadow:inset 0 0 0 1px #16343737}
+#probe{position:absolute;pointer-events:none;width:15px;height:15px;left:-7.5px;top:-7.5px;border:2px solid white;box-shadow:0 0 1px 2px var(--ink);background:var(--hot);border-radius:50%}
+#mapModes:not([hidden])~#detail{top:72px}
+#detail span{overflow-wrap:anywhere}
+#riskModes{display:flex;flex-wrap:wrap;gap:10px}
+#riskModes select{font-size:14px;font-weight:600}
+#jointSelect{width:100%}
+#within circle{cursor:pointer;pointer-events:visiblePainted}
+#within circle:hover{fill:#fff4cc}
+#riskSpot:empty{display:none}
+#budget{margin-top:16px;padding:13px 15px;border-left:3px solid var(--sea);background:var(--glass);font-size:14px}
+#budget p{margin:0 0 6px}
+#budgetData{display:block;color:var(--sea);font-size:16px;line-height:1.55}
+#tools #touchMode{display:none}
+@media(any-pointer:coarse){
+ #tools #touchMode{display:grid}
+ #model.scroll{touch-action:pan-y}
+}
+@media(any-pointer:coarse) and (max-width:435px){
+ #stage #scale{bottom:62px;left:auto;right:var(--edge)}
+ #stage #tools{right:50%;transform:translateX(50%)}
+}
+footer{overflow-wrap:anywhere}
+
 #stage canvas:focus-visible{outline-offset:-4px}
 #pins,#leaders,#coastline,#risks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #leaders,#coastline,#risks{width:100%;height:100%}
-#coast{position:absolute;left:8px;top:20px;display:flex;align-items:center;gap:8px;background:var(--glass);border-radius:24px;padding:0 15px;border:1px solid var(--line);font-size:13px;font-weight:600}
+#coast{display:flex;align-items:center;gap:8px;background:var(--glass);border-radius:24px;padding:0 15px;border:1px solid var(--line);font-size:13px;font-weight:600}
 #coast[aria-pressed=true]{color:white;background:var(--ink);border-color:transparent}
 #coast[aria-pressed=true] svg{color:#ffb36b}
 #coast small{font-weight:400;font-size:12px}
 @media(min-width:881px) and (min-height:650px){#viewer{position:sticky;top:0}}
 #coast[aria-pressed=false] small{display:none}
-#coast:not([hidden])~#detail{top:72px}
+
 .pin{position:absolute;left:0;top:0;width:44px;height:44px;min-height:0;pointer-events:auto;font-variant-numeric:tabular-nums}
 .pin span{display:grid;place-items:center;position:absolute;inset:9px;border-radius:50%;background:#fffcf2;color:#12383b;font-size:12px;font-weight:730;box-shadow:0 2px 6px #051e3054}
 .pin:hover span,.pin[aria-pressed=true] span{color:white;background:var(--hot);outline:2px solid white}
@@ -120,7 +163,10 @@ dialog button{font-size:25px;min-width:44px}
  .intro .eyebrow{grid-column:1/-1}
  h1{font-size:clamp(45px,11vw,76px);margin-bottom:0}
  #facts{text-align:right;font-size:13px;max-width:190px}
- #coast{left:var(--edge);top:9px;padding:0 11px}#coast:not([hidden])~#detail{top:59px}
+ #mapModes{left:var(--edge);top:9px}
+ #coast,#terrain{padding:0 11px}
+ #mapModes:not([hidden])~#detail{top:59px}
+ #stage.terrain{border-radius:0}
  #stage{height:clamp(385px,min(100vw,57svh),660px);margin-inline:calc(-1 * var(--edge))}
  #tools{right:var(--edge);bottom:10px}
  #scale{left:var(--edge);bottom:12px}
@@ -147,12 +193,24 @@ dialog button{font-size:25px;min-width:44px}
  .intro{padding-top:16px}
  .group button{min-width:39px;min-height:41px}
  #tools{gap:4px}#scale{font-size:10px;padding:5px 6px}
- #about span{display:none}
+ #about .long,#coast small{display:none}
+ #mapModes{gap:4px}
+ #coast,#terrain{padding:0 9px;gap:5px;font-size:12px}
+ #terrainInfo .row{justify-content:flex-start;gap:8px 14px}
+ #terrainInfo .row:first-child{justify-content:space-between}
+ #modeToggle button{padding:0 10px}
+ #terrainInfo strong{font-size:13px}
+ #riskModes select{flex:auto}
+ #stage.terrain #detail{max-width:calc(100% - var(--edge)*2)}
+ #legend #heightColors{width:80px}
  .pin span{inset:10px}
 }
 @media(max-width:370px){
  #coast small{display:none}#scale{bottom:62px}#tools{right:50%;transform:translateX(50%)}
  #facts{max-width:124px}
+ #terrain svg,#coast svg{display:none}
+ #modeToggle{gap:4px}
+ #modeToggle button{padding:0 8px}
 }
 @media(prefers-reduced-motion:no-preference){button,.pin span{transition:background .16s,color .16s}}
 #build,#joints{margin:0;border-top:1px solid var(--line);font-size:14px}
@@ -190,8 +248,9 @@ dialog button{font-size:25px;min-width:44px}
     <svg viewBox="0 0 38 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 14 19 5l17 9-17 9zM2 14v8l17 9 17-9v-8M19 23v8"/><ellipse cx="12" cy="12" rx="3" ry="1.65"/><ellipse cx="20" cy="8" rx="3" ry="1.65"/><ellipse cx="19" cy="16" rx="3" ry="1.65"/><ellipse cx="27" cy="12" rx="3" ry="1.65"/></svg>
     Open Brick Atlas
   </div>
-  <button id="about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 17v-6m0-4v1"/></svg><span>Modell &amp; </span>Quellen</button>
+  <button id="about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 17v-6m0-4v1"/></svg><span><span class="long">Modell &amp; </span>Quellen</span></button>
 </header>
+<noscript><p>Die interaktive Ansicht braucht JavaScript. <a href="ibiza.jpg">Insel ansehen</a> · <a href="ibiza.ldr">LDraw herunterladen</a> · <a href="pick-a-brick.csv">Teileliste</a></p></noscript>
 <main>
   <section class="intro">
     <p class="eyebrow">Balearen &nbsp; / &nbsp; Ibiza</p>
@@ -203,7 +262,7 @@ dialog button{font-size:25px;min-width:44px}
     <ol id="places"></ol>
     <div id="selection" hidden aria-live="polite">
       <p id="local"></p>
-      <p id="landmarkStep"></p>
+      <p id="landmarkStep"></p><p id="rasterNote">Vergrößertes Bauwerk am geografischen Standort.</p>
       <div id="placeActions">
         <button id="solo" aria-pressed="false">Einzeln ansehen</button>
         <button id="begin">Bauabschnitt starten</button>
@@ -211,12 +270,13 @@ dialog button{font-size:25px;min-width:44px}
       <p id="description"></p><p id="placeNote"></p>
       <button id="all">Ganze Insel anzeigen</button>
     </div>
-    <p id="guide">Ziehe die Insel zum Drehen. Mit zwei Fingern kannst du zoomen und verschieben. Tippe auf einen Stein, um seine Maße zu sehen.</p>
+    <p id="guide">Ziehe die Insel zum Drehen. Zoome mit zwei Fingern oder mit Strg bzw. ⌘ und dem Mausrad. Tippe auf einen Stein, um seine Maße zu sehen.</p>
   </section>
   <section id="viewer" aria-label="Interaktives Inselmodell">
     <div id="stage">
       <svg id="shade" aria-hidden="true"><path id="shadow" fill="#43321e" fill-opacity=".32"/></svg>
-      <canvas tabindex="0" aria-label="Dreidimensionales Inselmodell. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Pos1 zum Zurücksetzen." id="model"></canvas>
+      <canvas id="engine" aria-hidden="true"></canvas>
+      <canvas tabindex="0" role="img" aria-label="Dreidimensionales Inselmodell. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen, Pos1 zum Zurücksetzen." id="model"></canvas>
       <svg id="coastline" aria-hidden="true" hidden>
         <g fill="none" stroke-linejoin="round" id="outline">
           <path stroke="#e77a29" stroke-width="2.8" vector-effect="non-scaling-stroke"/>
@@ -231,19 +291,26 @@ dialog button{font-size:25px;min-width:44px}
         <g id="within"></g>
       </svg>
       <svg id="leaders" aria-hidden="true"></svg>
-      <div id="pins" aria-label="Orte auf der Insel"></div>
-      <button id="coast" hidden aria-pressed="false" aria-label="Küstenlinie von OpenStreetMap in der Draufsicht, vereinfacht" title="Vereinfachte Küste nach OpenStreetMap">
+      <div id="pins" role="group" aria-label="Orte auf der Insel"></div>
+      <span id="probe" hidden></span>
+      <div id="mapModes">
+      <button id="terrain" aria-pressed="false" aria-controls="terrainInfo" title="Geländehöhen ohne Bauwerke und Noppen vergleichen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 19 10 5l5 8 3-5 5 11H2Zm5-9 3 2 3-2"/></svg>Gelände
+      </button>
+      <button id="coast" hidden aria-pressed="false" aria-label="Vereinfachte Küstenlinie von OpenStreetMap" title="Vereinfachte Küste nach OpenStreetMap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 14c3 0 3-4 6-4 4 0 2 5 5 5s3-6 5-7l4-1M2 20c4-3 6-3 10-1s6 2 10-1"/></svg>
         Küstenlinie <small>OSM · vereinfacht</small>
       </button>
+      </div>
       <button id="compass" aria-label="Draufsicht mit Norden oben" title="Draufsicht mit Norden oben">
         <svg viewBox="0 0 64 64" aria-hidden="true"><g id="needle"><path fill="#b84424" d="M32 17l5 15-5-2-5 2z"/><path fill="#426867" d="M32 47l5-15-5 2-5-2z"/></g><text text-anchor="middle" id="north" fill="currentColor">N</text></svg>
       </button>
       <div id="scale"><div id="km"></div><div id="bar"></div></div>
       <button id="backToMap" hidden>← Zur Insel</button>
-      <button id="detail" hidden aria-label="Teileinformation schließen"><span id="piece"></span><span id="dims"></span></button>
+      <button id="detail" hidden aria-live="polite" title="Information schließen"><span id="piece"></span><span id="dims"></span></button>
       <div id="tools">
         <div class="group">
+          <button id="touchMode" aria-pressed="false" aria-label="Seite über dem Modell scrollen" title="Seite über dem Modell scrollen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 9l6-6 6 6M6 15l6 6 6-6"/></svg></button>
           <button id="marks" aria-label="Ortsmarken anzeigen" title="Ortsmarken anzeigen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10c0 5-7.5 11-7.5 11S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></button>
           <button id="home" aria-label="Gesamtansicht" title="Gesamtansicht"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></svg></button>
           <button id="top" aria-label="Draufsicht" title="Draufsicht"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
@@ -253,6 +320,21 @@ dialog button{font-size:25px;min-width:44px}
           <button id="in" aria-label="Vergrößern" title="Vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
         </div>
       </div>
+    </div>
+    <div id="terrainInfo" hidden title="Die Höhen sind Schätzwerte je Rasterzelle. Die Bauhöhe ist auf ganze Platten gerundet.">
+      <div class="row">
+        <strong id="ratio" aria-live="polite"></strong>
+        <div id="modeToggle" role="group" aria-label="Höhenmaßstab">
+          <button id="trueScale" aria-pressed="true">1× real</button>
+          <button id="strongScale" aria-pressed="false">5× Höhe</button>
+        </div>
+      </div>
+      <p id="terrainNote"></p>
+      <div class="row">
+        <div id="legend" aria-label="Höhenfarben"><span>0 m</span><span id="heightColors"></span><span id="peakHeight"></span></div>
+        <div id="peaks" role="group" aria-label="Gipfel ansteuern"></div>
+      </div>
+      <p>Tippe auf Land, um Geländehöhe und Bauhöhe zu vergleichen. Die Farben zeigen Höhen in Metern. Mit „Gelände“ kehrst du zum Modell zurück.</p>
     </div>
     <div id="layers">
       <label for="layer">Bauschicht <output id="amount" for="layer"></output></label>
@@ -274,15 +356,19 @@ dialog button{font-size:25px;min-width:44px}
       </section>
       <p id="buildhint"></p>
       <ul id="materials"></ul>
-      <p>Frühere Schritte erscheinen grau. Tippe auf eine Position in der Liste, um das Teil heranzuzoomen. Die Maße nennen Breite und Tiefe in der Draufsicht. Spalte und Reihe zählen ab 1 von der Nordwestecke des Rasters. Die Grundschichten auf einer ebenen, festen Unterlage ausrichten.</p>
+      <p>Frühere Schritte erscheinen grau. Tippe auf eine Position in der Liste, um das Teil heranzuzoomen. Die Maße nennen Breite und Tiefe in der Draufsicht. Spalte und Reihe zählen ab 1 von der Nordwestecke des geografischen Rasters. <span id="gridOrigin"></span> Am Sockel wechseln sich untere und obere Lage ab. Lege neue Grundplatten auf einer ebenen Unterlage aus und verbinde sie mit der nächsten Deckplatte. Der Kompass zeigt den gesamten Baufortschritt von oben.</p>
     </details>
     <details id="joints">
-      <summary>Sockel prüfen <small id="jointCount"></small></summary>
+      <summary>Verbindungen prüfen <small id="jointCount"></small></summary>
+      <div id="riskModes">
+        <select id="jointScope" aria-label="Geprüfter Modellbereich"><option value="base">Sockel</option><option value="all">Gesamtmodell</option></select>
+        <select id="jointMin" aria-label="Mindestzahl abtrennbarer Teile" hidden></select>
+      </div>
       <p id="jointFacts"></p>
       <p id="jointKey"><span>Fugen unten</span><span>Fugen oben</span><span>Einzelkontakt</span></p>
       <select id="jointSelect" aria-label="Kritische Noppe auswählen"></select>
       <p id="riskSpot" aria-live="polite"></p>
-      <p>Fällt ein orange markierter Kontakt aus, löst sich mindestens ein Teil vom Sockel. Wähle eine Stelle, um die zugehörigen Bauschritte zu sehen. Die Rechnung erfasst nur die beiden Sockellagen und setzt keine gemessenen Klemmkräfte voraus.</p>
+      <p>Die Punkte markieren Noppen, an denen eine Baugruppe allein hängt. Wähle eine Stelle, um die beiden Bauschritte zu sehen. Die Rechnung prüft den Zusammenhang, Klemmkräfte und Biegefestigkeit sind ungemessen.</p>
     </details>
   </section>
 </main>
@@ -290,16 +376,25 @@ dialog button{font-size:25px;min-width:44px}
 <dialog id="info" aria-labelledby="aboutTitle">
   <div class="row"><h2 id="aboutTitle">Über das Modell</h2><button id="close" aria-label="Schließen">×</button></div>
   <p id="dimensions"></p>
-  <p>Der blaue Saum folgt der Küste im Noppenraster. Die glatten Fliesen bilden den Schriftzug EIVISSA. Kleine Buchten und schmale Landzungen können dabei verschwinden. „Küstenlinie“ legt die vereinfachten Umrisse aus OpenStreetMap über die Draufsicht. Vergrößere die Ansicht, um einzelne Küstenabschnitte zu vergleichen.</p>
+  <div id="budget" hidden title="Masse und Preis sind Schätzwerte auf Basis von Katalogdaten.">
+    <strong id="budgetData"></strong>
+    <p>Referenzpreis bei LEGO Pick a Brick Deutschland, ohne Versand und Service. Masse nach BrickLink. Farbvarianten und die aktuelle Verfügbarkeit können abweichen.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/open-brick-atlas/ibiza-skyline/blob/main/insel/daten/kosten.json">Katalogdaten und Quellen</a>
+  </div>
+  <p>Der blaue Saum folgt der Küste im Noppenraster. Die glatten Fliesen bilden den Schriftzug EIVISSA. Kleine Buchten und schmale Landzungen können dabei verschwinden. „Küstenlinie“ zeigt die vereinfachten Umrisse aus OpenStreetMap. Im Geländemodus verläuft die Linie am Meeresspiegel und dreht sich mit der Insel. Vergrößere die Ansicht, um einzelne Küstenabschnitte zu vergleichen.</p>
   <p id="note"></p>
   <p>Das <a href="https://whc.unesco.org/en/list/417/maps/" target="_blank" rel="noopener">UNESCO-Welterbe von Ibiza</a> umfasst vier Teilgebiete. Für die drei Kulturstätten Dalt Vila mit Stadtmauer, die Nekropole Puig des Molins und die phönizische Siedlung sa Caleta gibt es eigene Bauabschnitte. Das Meeresgebiet zwischen Ibiza und Formentera liegt nur teilweise im Ausschnitt und hat kein eigenes Bauwerk. Die Salzbecken an Land liegen in der Pufferzone.</p>
   <p>Der Regler schneidet das gesamte Modell in horizontalen Schichten. Die Bauschritte folgen dem Bauplan. Auf Sockel und Relief folgen die einzelnen Bauwerke. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
-  <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht.</p>
+  <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht. Auf Touchscreens schaltet der Doppelpfeil zwischen Drehen und Scrollen um.</p>
   <p>Gerenderte Ansichten im Web · <a href="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg" target="_blank" rel="noopener">Ganze Insel</a> · <a href="https://open-brick-atlas.github.io/ibiza-skyline/dalt-vila.jpg" target="_blank" rel="noopener">Dalt Vila</a></p>
   <p id="downloads"><a id="ldr" download="ibiza.ldr">LDraw-Modell</a><a id="csv" download="pick-a-brick.csv">Bedarf als CSV</a></p>
   <p>Die Teileliste ist ein Entwurf. Bestand und Lieferbarkeit vor einem Einkauf prüfen.</p>
-  <hr><p class="small">Quellen</p><p id="source"></p>
-  <p><a href="https://github.com/open-brick-atlas/ibiza-skyline/tree/main/insel" rel="noopener" target="_blank">Geodaten, Methoden und Prüfschritte</a></p>
+  <hr><p class="small">Herkunft und Nutzung</p>
+  <p><a href="https://github.com/open-brick-atlas/ibiza-skyline" target="_blank" rel="noopener">Open Brick Atlas · Ibiza Skyline</a></p>
+  <p>Programmcode unter <a href="https://github.com/open-brick-atlas/ibiza-skyline/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>. Eigene Texte, Bilder und Entwurfsbeiträge unter <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Bearbeitete Daten aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> unter <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</p>
+  <p>LEGO® ist eine Marke der LEGO Gruppe. Dieses unabhängige Projekt wird von ihr weder gesponsert noch autorisiert oder unterstützt.</p>
+  <p class="small">Quellen</p><p id="source"></p>
+  <p><a href="https://github.com/open-brick-atlas/ibiza-skyline/tree/main/insel" rel="noopener" target="_blank">Geodaten, Methoden und Prüfschritte</a> · <a href="https://github.com/open-brick-atlas/ibiza-skyline/blob/main/LICENSES.md" rel="noopener" target="_blank">Lizenzen je Datei</a></p>
   <details><summary>Quellen der Bauwerke</summary><div id="refs"></div></details>
 </dialog>
 <script id="data" type="application/json">__MODELL__</script>
@@ -322,7 +417,7 @@ for(const place of places){
   $('refs').append(line);
 }
 const stage = $('stage'), canvas = $('model'), layer = $('layer');
-const levels = [...new Set(parts.map(p=>p[2]+p[5]))].sort((a,b)=>a-b);
+const levels = Array.from({length:Math.max(...parts.map(p=>p[2]+p[5]))},(_,i)=>i+1);
 const tiles=new Set(M.fliesen);
 const smooth=parts.map(p=>tiles.has(p[7]));
 const kind=(id,h)=>tiles.has(id)?'Fliese':h===1?'Platte':'Stein';
@@ -331,10 +426,18 @@ const number=i=>String(i+1).padStart(2,'0'), rad=Math.PI/180;
 const rgb = hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 const elevation=.4, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('facts').textContent=count(parts.length)+' Teile · '+M.mass.join(' × ')+' Noppen';
+const minX=Math.min(...parts.map(p=>p[0])),minY=Math.min(...parts.map(p=>p[1]));
+$('gridOrigin').textContent='Der gebaute Umriss reicht von Spalte '+(minX+1)+' bis '+(minX+M.mass[0])+' und von Reihe '+(minY+1)+' bis '+(minY+M.mass[1])+'.';
 $('credit').textContent=$('source').textContent=M.quelle;
 $('note').textContent=M.note||'';
 $('note').hidden=!M.note;
 $('dimensions').textContent='Eine Noppe entspricht in der Ebene etwa '+count(M.meter)+' Metern. Der Umriss des Modells misst bis zu '+M.mass.join(' × ')+' Noppen. Das entspricht etwa '+M.mass.map(n=>count(n*M.meter/1000)).join(' × ')+' km. Die Maßstabsleiste gilt entlang der horizontalen Bildschirmachse.';
+if(Number.isFinite(M.kosten?.masse_mg)&&Number.isFinite(M.kosten?.preis_cent)){
+  const kg=(M.kosten.masse_mg/1e6).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const price=(M.kosten.preis_cent/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+  $('budgetData').textContent='Ca. '+kg+' kg · '+price+ (M.kosten.stand?' · Stand '+M.kosten.stand:'');
+  $('budget').hidden=false;
+}
 $('about').onclick=()=>$('info').showModal();
 $('close').onclick=()=>$('info').close();
 $('info').onclick=e=>{const d=$('info'),b=d.getBoundingClientRect();
@@ -359,7 +462,7 @@ function footprint(){
   $('shadow').setAttribute('d',strips.join(''));
 }
 let visible=[], selected=-1, marks=true, request=0, motion;
-let manual=false, inspecting=false, isolated=false;
+let manual=false, inspecting=false, isolated=false, terrain=false, factor=1, probe=null;
 const inChapter=(place,s)=>place.start<=s&&s<=place.ende;
 const chapterAt=s=>places.find(p=>inChapter(p,s));
 function setSolo(active){
@@ -369,6 +472,7 @@ function setSolo(active){
   $('backToMap').hidden=!active;
   $('layers').hidden=active;
   $('marks').disabled=active;
+  $('mapModes').hidden=active;
   $('coast').hidden=active||!M.kueste?.length;
   slice(levels.length);
 }
@@ -381,7 +485,7 @@ function soloMode(active){
   }else select(selected);
 }
 function slice(index,progress=null){
-  if(inspecting && (progress!==null || index>M.basis))closeJoints(false);
+  if(inspecting && (progress!==null || (!whole()&&index>M.basis)))closeJoints(false);
   if(manual && progress===null){$('build').open=false;manual=false;$('layers').hidden=false}
   if(progress!==null) manual=true;
   index=clamp(index,1,levels.length);
@@ -558,7 +662,7 @@ function webgl(gl){
       boxes.update(blocks);flat.update(faces);knobs.update(allButtons);
     },
     draw(v){
-      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.viewport(0,0,engine.width,engine.height);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(rot,v.c,v.s,v.t,v.u);
       gl.uniform3f(center,v.x,v.y,v.z);
@@ -618,9 +722,27 @@ function painter(ctx){
 }
 
 const colors=parts.map(p=>rgb(p[6]));
-const gl=canvas.getContext('webgl2',{antialias:true,alpha:true});
-const renderer=gl?webgl(gl):painter(canvas.getContext('2d'));
-const start=()=>({a:18,e:47,x:W/2,y:D/2,z:maxZ*elevation*.34,zoom:1});
+// Die Eingabefläche bleibt beim Wechsel zu 2D bestehen, auch nach GPU-Verlust.
+const engine=$('engine'), pen=canvas.getContext('2d'), fallback=painter(pen);
+let gl=null, renderer=fallback;
+function activateRenderer(){
+  try{
+    gl=engine.getContext('webgl2',{antialias:true,alpha:true});
+    if(gl&&!gl.isContextLost())renderer=webgl(gl);
+    else gl=null;
+  }catch{gl=null;renderer=fallback}
+  engine.hidden=!gl;
+}
+activateRenderer();
+engine.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  gl=null;engine.hidden=true;renderer=fallback;schedule();
+});
+engine.addEventListener('webglcontextrestored',()=>{
+  activateRenderer();
+  renderer.update();schedule();
+});
+const start=()=>({a:18,e:47,x:W/2,y:D/2,z:terrain?0.4:maxZ*elevation*.34,zoom:1});
 // Das ganze Modell einpassen, unabhängig von der aktuell ausgewählten Schicht.
 // Die freien Ecken des geografischen Rasters brauchen keinen Bildrand.
 const bounds=parts.map(([x,y,z,w,d,h])=>[
@@ -659,7 +781,7 @@ function project(){
   const w=stage.clientWidth,h=stage.clientHeight;
   let rx=0,ry=0;
   const ac=Math.abs(c),as=Math.abs(s);
-  const scope=isolated?frames.get(places[selected]):manual?frames.get(chapterAt(+step.value)):null;
+  const scope=terrain?landScope:isolated?frames.get(places[selected]):manual?frames.get(chapterAt(+step.value)):null;
   for(const [a,b,z,dx,dy,dz] of scope?.bounds||bounds){
     rx=Math.max(rx,Math.abs(a*c-b*s)+dx*ac+dy*as);
     ry=Math.max(ry,Math.abs((a*s+b*c)*u-z*t)+(dx*as+dy*ac)*u+dz*t);
@@ -682,11 +804,17 @@ function render(now){
   const ratio=Math.min(2.2,Math.max(1.35,devicePixelRatio||1),Math.sqrt(3.2e6/(v.w*v.h)));
   const width=Math.round(v.w*ratio),h=Math.round(v.h*ratio);
   if(canvas.width!==width||canvas.height!==h){canvas.width=width;canvas.height=h}
-  renderer.draw(v);
+  if(engine.width!==width||engine.height!==h){engine.width=width;engine.height=h}
+  engine.hidden=terrain||!gl;
+  if(terrain)paintTerrain(v);
+  else{
+    if(gl)pen.clearRect(0,0,canvas.width,canvas.height);
+    renderer.draw(v);
+  }
   const [left,top]=v.at(0,0,isolated?frames.get(places[selected]).z0:0);
   if(coast){
     // Identische Noppenkoordinaten, gleicher Maßstab und derselbe Ursprung wie im Modell.
-    $('outline').setAttribute('transform','matrix('+[v.k,0,0,v.k,left,top].join(' ')+')');
+    $('outline').setAttribute('transform','matrix('+[v.c*v.k,v.s*v.u*v.k,-v.s*v.k,v.c*v.u*v.k,left,top].join(' ')+')');
   }
   $('shadow').setAttribute('transform','matrix('+[v.c*v.k,v.s*v.u*v.k,-v.s*v.k,v.c*v.u*v.k,left+4,top+7].join(' ')+')');
   const bearing=Math.atan2(v.s,v.c*v.u);
@@ -704,9 +832,11 @@ function render(now){
     $('jointGrid').setAttribute('stroke-width',clamp(v.k*.14,.85,2.25));
     $('upperSeams').toggleAttribute('hidden',Number(layer.value)===1);
     $('jointKey').children[1].hidden=Number(layer.value)===1;
-    for(const [i,{x,y}] of M.sockel.punkte.entries()){
-      const [u,t]=v.at(x+.5,y+.5,levels[layer.value-1]*elevation+.22);
+    for(const [i,{x,y,lage}] of points.entries()){
+      const [u,t]=v.at(x+.5,y+.5,(whole()?lage:levels[layer.value-1])*elevation+.22);
       const ring=$('within').children[i];
+      const active=+chooser.value===i;
+      ring.style.display=whole()&&+chooser.value>=0&&!active?'none':'';
       ring.setAttribute('cx',u);ring.setAttribute('cy',t);
       ring.setAttribute('r',Math.max(3,v.k*.5));
     }
@@ -718,6 +848,7 @@ function shore(active){
   coast=active;
   $('coast').setAttribute('aria-pressed',String(active));
   $('coastline').toggleAttribute('hidden',!active);
+  if(terrain){schedule();return}
   if(active){
     oldMarks=marks;marks=false;
     select(-1);
@@ -733,13 +864,14 @@ if(M.kueste?.length){
   $('coast').onclick=()=>shore(!coast);
 }
 function move(to){
-  shore(false);
+  if(!terrain)shore(false);
   const from={...view};
   from.a+=360*Math.round((to.a-from.a)/360);
   if(reduce){motion=null;view=to}else motion={start:performance.now(),from,to};
   schedule();
 }
 function reset(){
+  if(terrain){clearProbe();move(start());return}
   if(manual){leaveBuild();return}
   if(inspecting){closeJoints(false);slice(levels.length)}
   select(-1);move(start());
@@ -763,7 +895,7 @@ function zoom(factor,x,y){
   }
   schedule();
 }
-function turn(dx,dy){shore(false);motion=null;view.a+=dx;view.e=clamp(view.e+dy,18,90);schedule()}
+function turn(dx,dy){if(!terrain)shore(false);motion=null;view.a+=dx;view.e=clamp(view.e+dy,terrain?6:18,90);schedule()}
 
 const pins=places.map((place,i)=>{
   const li=document.createElement('li'),link=document.createElement('button'),pin=document.createElement('button');
@@ -789,6 +921,8 @@ function showStage(){
   }
 }
 function select(i){
+  if(i>=0&&terrain)setTerrain(false);
+  if(i>=0&&inspecting)closeJoints(true);
   if(isolated)setSolo(false);
   if(i>=0&&manual)leaveBuild();
   selected=i;
@@ -821,7 +955,7 @@ function positionPins(v){
   $('marks').setAttribute('aria-pressed',String(marks));
   for(const {place,pin,line} of pins){
     const [x,y]=v.at(...frames.get(place).anchor);
-    const hide=isolated||manual||inspecting||!marks||place.z>levels[layer.value-1]||
+    const hide=terrain||isolated||manual||inspecting||!marks||place.z>levels[layer.value-1]||
       x<0||x>v.w||y<0||y>v.h;
     pin.hidden=hide;line.style.display=hide?'none':'';
     if(hide)continue;
@@ -832,6 +966,7 @@ function positionPins(v){
     for(const [dx,dy] of pinOffsets){
       px=clamp(x+dx,22,v.w-22);py=clamp(y+dy,v.w<600?78:100,v.h-86);
       if(v.w<380&&px<110&&py>v.h-120)continue;
+      if(v.w<436&&px>v.w-115&&py>v.h-120&&matchMedia('(any-pointer:coarse)').matches)continue;
       if(!anchors.some(([a,b])=>Math.abs(a-px)<space&&Math.abs(b-py)<space))break;
     }
     anchors.push([px,py]);
@@ -844,6 +979,7 @@ function positionPins(v){
 // seitlich angetippte Lage gehört zum getroffenen Teil und nicht zum Dach.
 function inspect(px,py){
   $('detail').hidden=true;
+  if(terrain){inspectTerrain(px,py);return}
   const v=projection,dx=(px-v.w/2)/v.k,dy=(py-v.h/2)/v.k/v.u;
   const origin=[v.x+v.c*dx+v.s*dy,v.y-v.s*dx+v.c*dy,v.z];
   const direction=[v.s*v.t,v.c*v.t,v.u];
@@ -878,10 +1014,10 @@ function inspect(px,py){
   if(hit<0)return;
   const [,,base,w,d,h,,id]=parts[hit],step=M.schritte[hit];
   $('piece').textContent=kind(id,h)+' '+Math.min(w,d)+' × '+Math.max(w,d)+' · '+id;
-  $('dims').textContent='Schicht '+(levels.indexOf(base+h)+1)+' · Schritt '+step;
+  $('dims').textContent=layerText(base,h)+' · Schritt '+step;
   $('detail').hidden=false;
 }
-$('detail').onclick=()=>$('detail').hidden=true;
+$('detail').onclick=clearProbe;
 $('all').onclick=$('home').onclick=reset;
 $('solo').onclick=()=>soloMode(!isolated);
 $('backToMap').onclick=()=>soloMode(false);
@@ -896,6 +1032,11 @@ $('in').onclick=()=>zoom(1.35);$('out').onclick=()=>zoom(1/1.35);
 $('prev').onclick=()=>slice(Number(layer.value)-1);
 $('next').onclick=()=>slice(Number(layer.value)+1);
 layer.oninput=()=>slice(Number(layer.value));
+$('touchMode').onclick=()=>{
+  const active=canvas.classList.toggle('scroll');
+  $('touchMode').title=active?'Drehen und zoomen':'Seite über dem Modell scrollen';
+  $('touchMode').setAttribute('aria-pressed',String(active));
+};
 const touches=new Map();
 let tap;
 function local(e){
@@ -913,6 +1054,11 @@ function pair(){
 }
 canvas.onpointermove=e=>{
   if(!touches.has(e.pointerId))return;
+  if(e.pointerType==='touch'&&canvas.classList.contains('scroll')){
+    const [x,y]=local(e);
+    if(tap&&Math.hypot(tap[0]-x,tap[1]-y)>4)tap=null;
+    return;
+  }
   const [x,y]=local(e),[a,b]=touches.get(e.pointerId);
   if(tap&&Math.hypot(tap[0]-x,tap[1]-y)<4)return;
   tap=null;motion=null;
@@ -923,7 +1069,8 @@ canvas.onpointermove=e=>{
     zoom(d/before[2],before[0],before[1]);shift(u-before[0],v-before[1]);
   }else if(e.shiftKey||e.buttons===2)shift(x-a,y-b);
   else turn((x-a)*.32,(b-y)*.34);
-  $('detail').hidden=true;schedule();
+  if(!terrain)$('detail').hidden=true;
+  schedule();
 };
 canvas.onpointerup=e=>{
   if(tap)inspect(...tap);
@@ -932,6 +1079,7 @@ canvas.onpointerup=e=>{
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{tap=null;touches.delete(e.pointerId)};
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('wheel',e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
   e.preventDefault();
   zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?20:1),-200,200)*.002),...local(e));
 },{passive:false});
@@ -952,42 +1100,63 @@ chapter.onchange=()=>{assemble(+chapter.value);showStage()};
 function stepView(place){
   return {...start(),a:0,e:90,...(place?{...frames.get(place).center,zoom:.78}:{})};
 }
+function layerText(z,h){
+  return h===1?'Lage '+(z+1):'Lagen '+(z+1)+'–'+(z+h);
+}
+// Die Deckplatte und ihre neu untergelegten Grundplatten gehören optisch
+// zusammen. Ihr Ausschnitt bleibt bis zur nächsten Klemmung gleich.
+function baseView(s){
+  const ids=M.schritte, first=ids.indexOf(s), last=ids.lastIndexOf(s);
+  const z=parts[first][2];
+  const from=z===1&&first>0&&parts[first-1][2]===0?s-1:s;
+  const to=z===0&&parts[last+1]?.[2]===1?s+1:s;
+  const group=parts.slice(ids.indexOf(from),ids.lastIndexOf(to)+1);
+  const x0=Math.min(...group.map(p=>p[0])),x1=Math.max(...group.map(p=>p[0]+p[3]));
+  const y0=Math.min(...group.map(p=>p[1])),y1=Math.max(...group.map(p=>p[1]+p[4]));
+  return {...stepView(),x:(x0+x1)/2,y:(y0+y1)/2,zoom:clamp(54/Math.max(x1-x0,y1-y0),1,5)};
+}
 function leaveBuild(){
   manual=false;$('build').open=false;
-  $('layers').hidden=false;$('marks').disabled=false;$('coast').hidden=!M.kueste?.length;
+  $('layers').hidden=false;$('marks').disabled=false;$('mapModes').hidden=false;$('coast').hidden=!M.kueste?.length;
   slice(levels.length);reset();
 }
 function assemble(s){
+  if(terrain)setTerrain(false);
+  if(inspecting)closeJoints(false);
   s=clamp(s,1,nSteps);step.value=s;
   select(-1);shore(false);
   const place=chapterAt(s);
   chapter.value=place?.start||1;
   const rows=parts.filter((p,i)=>M.schritte[i]===s);
   const ceiling=Math.max(...rows.map(p=>p[2]+p[5]));
-  $('layers').hidden=true;$('marks').disabled=true;$('coast').hidden=true;
+  $('layers').hidden=true;$('marks').disabled=true;$('mapModes').hidden=true;$('coast').hidden=true;
   $('stepNo').textContent=s+' / '+nSteps;
   $('backward').disabled=s===1;$('forward').disabled=s===nSteps;
   const flat=rows.filter(p=>tiles.has(p[7])).length;
   const title=place?place.name+' · '+(s-place.start+1)+' / '+(place.ende-place.start+1):
     flat?'Schriftzug EIVISSA':ceiling<=M.basis?'Sockel':'Relief';
-  $('buildhint').textContent=title+' · Schicht '+(levels.indexOf(ceiling)+1)+' · '+rows.length+
+  const bottom=Math.min(...rows.map(p=>p[2]));
+  const levelName=ceiling<=M.basis&&bottom+1===ceiling?
+    (ceiling===1?'unten auslegen':'oben verbinden'):layerText(bottom,ceiling-bottom);
+  $('buildhint').textContent=title+' · '+levelName+' · '+rows.length+
     (rows.length===1?' neues Teil':' neue Teile');
   $('materials').replaceChildren();
   slice(levels.indexOf(ceiling)+1,s);
-  motion=null;view=stepView(place);
+  const focus=ceiling<=M.basis?baseView(s):stepView(place);
+  motion=null;view={...focus};
   for(const [x,y,z,w,d,h,col,eid] of rows){
     const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('i');
     c.style.backgroundColor=col;
     const desc=document.createElement('span'),txt=document.createElement('small');
     desc.append(kind(eid,h)+' '+w+' × '+d+' · '+eid,document.createElement('br'));
-    txt.textContent='Spalte '+(x+1)+' · Reihe '+(y+1);
+    txt.textContent='Spalte '+(x+1)+' · Reihe '+(y+1)+' · '+layerText(z,h);
     desc.append(txt);b.append(c,desc);
     b.setAttribute('aria-pressed','false');
     b.onclick=()=>{
       const active=b.getAttribute('aria-pressed')!=='true';
       for(const q of $('materials').querySelectorAll('button'))q.setAttribute('aria-pressed','false');
       b.setAttribute('aria-pressed',String(active));
-      move({...stepView(place),...(active?{x:x+w/2,y:y+d/2,zoom:place?1.5:Math.min(11,54/Math.max(w,d))}:{})});
+      move(active?{...stepView(place),x:x+w/2,y:y+d/2,zoom:place?1.5:Math.min(11,54/Math.max(w,d))}:{...focus});
       if(stage.getBoundingClientRect().bottom<stage.clientHeight*.65)stage.scrollIntoView({block:'start'});
     };
     li.append(b);$('materials').append(li);
@@ -1001,9 +1170,138 @@ $('build').ontoggle=()=>{
 step.oninput=()=>assemble(+step.value);
 $('backward').onclick=()=>assemble(+step.value-1);
 $('forward').onclick=()=>assemble(+step.value+1);
-// Nur die beiden Sockellagen fließen in diese Ausfallprobe ein.
+// Unquantisiertes Referenzrelief. In der Geometrie entspricht eine Einheit
+// auf allen Achsen M.meter. Meereshöhe ist Null und enthält keinen Sockel.
+const peak=Math.max(...M.relief.map(p=>p[4]));
+const landScope={bounds:M.relief.map(([x,y,,,m])=>
+  [x+.5-W/2,y+.5-D/2,0,.5,.5,Math.abs(m/M.meter*5)+.4])};
+const ramp=['#287065','#739660','#c0be82','#b98557','#fff1d2'];
+$('heightColors').style.background='linear-gradient(to right,'+ramp.join(',')+')';
+$('peakHeight').textContent=count(peak)+' m';
+const summits=M.gipfel.map(({name,zelle})=>[name,...zelle]);
+const summitButtons=new Map();
+for(const [name,x,y] of summits){
+  const cell=M.relief.find(c=>c[0]===x&&c[1]===y);
+  if(!cell)continue;
+  const btn=document.createElement('button');
+  btn.textContent=name+' · '+count(cell[4])+' m';
+  btn.setAttribute('aria-pressed','false');
+  btn.onclick=()=>{
+    markHeight(cell);showStage();
+    move({...view,x:x+.5,y:y+.5,z:cell[4]*factor/M.meter/2,e:34,zoom:5});
+  };
+  $('peaks').append(btn);summitButtons.set(cell,btn);
+}
+function clearProbe(){
+  probe=null;$('probe').hidden=true;$('detail').hidden=true;
+  for(const btn of summitButtons.values())btn.setAttribute('aria-pressed','false');
+}
+function markHeight(cell){
+  clearProbe();
+  if(!cell)return;
+  probe=cell;
+  const [x,y,z,,m]=cell;
+  const name=summits.find(row=>row[1]===x&&row[2]===y)?.[0];
+  const inBricks=z-M.meer;
+  summitButtons.get(cell)?.setAttribute('aria-pressed','true');
+  $('piece').textContent=(name||'Spalte '+(x+1)+' · Reihe '+(y+1))+' · '+count(m)+' m';
+  $('dims').textContent='Im Baurelief '+count(Math.round(inBricks*elevation*M.meter))+
+    ' m · '+inBricks+(inBricks===1?' Platte':' Platten')+' über Wasser';
+  $('detail').hidden=false;schedule();
+}
+function terrainScale(n){
+  factor=n;
+  $('ratio').textContent=n===1?'1 ∶ 50.000 auf allen Achsen':'5-fache Überhöhung';
+  $('terrainNote').textContent=n===1?
+    'Pro Zelle 400 × 400 m. Die Höhen stammen aus dem Oberflächenmodell und den beiden Gipfelangaben. Die Rundung auf ganze Platten entfällt.':
+    'Nur die Ansicht ist steiler. Eine Rasterzelle entspricht weiterhin 400 × 400 m. Die abgelesenen Höhen bleiben unverändert.';
+  $('trueScale').setAttribute('aria-pressed',String(n===1));
+  $('strongScale').setAttribute('aria-pressed',String(n===5));
+  if(probe&&view.zoom>1.5){motion=null;view.z=probe[4]*factor/M.meter/2}
+  schedule();
+}
+function setTerrain(active){
+  if(inspecting)closeJoints(false);
+  if(manual)leaveBuild();
+  shore(false);select(-1);clearProbe();
+  terrain=active;stage.classList.toggle('terrain',active);
+  $('terrain').setAttribute('aria-pressed',String(active));
+  $('terrainInfo').hidden=!active;$('layers').hidden=active;
+  $('marks').hidden=active;$('shade').setAttribute('visibility',active?'hidden':'visible');
+  $('guide').textContent=active?
+    'Wähle einen Ort für die vergrößerte Ansicht seines Bauwerks im Modell.':modelGuide;
+  if(active)terrainScale(1);
+  else slice(levels.length);
+  motion=null;view={...start(),...(active?{e:37}:{})};schedule();
+}
+const modelGuide=$('guide').textContent;
+$('terrain').onclick=()=>setTerrain(!terrain);
+$('trueScale').onclick=()=>terrainScale(1);
+$('strongScale').onclick=()=>terrainScale(5);
+
+// Ein flaches Feld pro Rasterzelle, kein künstlicher Sockel. Zeichnen und
+// Treffertest verwenden dieselben Flächen in derselben Tiefenreihenfolge.
+const palette=ramp.map(rgb);
+const terrainCells=M.relief.map(cell=>{
+  const t=clamp(cell[4]/peak,0,1)*(palette.length-1);
+  const a=Math.min(Math.floor(t),palette.length-2),f=t-a;
+  const ink=k=>'rgb('+palette[a].map((c,i)=>
+    Math.round(255*k*((1-f)*c+f*palette[a+1][i]))).join(',')+')';
+  return {cell,top:ink(1),west:ink(.75),south:ink(.58)};
+});
+const hitSurfaces=[];
+function paintTerrain(v){
+  const ctx=pen;
+  ctx.setTransform(canvas.width/v.w,0,0,canvas.height/v.h,0,0);
+  ctx.clearRect(0,0,v.w,v.h);
+  ctx.lineWidth=.68;
+  hitSurfaces.length=0;
+  // Die Schichtung der Zellen hängt nur vom Azimut ab.
+  const depth=({cell:[x,y]})=>x*v.s+y*v.c;
+  const dx=v.c*v.k,dy=v.s*v.u*v.k,ex=-v.s*v.k,ey=v.c*v.u*v.k;
+  const pad=2*v.k;
+  for(const {cell,top,west,south} of terrainCells.slice().sort((a,b)=>depth(a)-depth(b))){
+    const [x,y,,,m]=cell;
+    const [u,t]=v.at(x,y,0);
+    const h=m/M.meter*factor*v.t*v.k;
+    if(u< -pad||u>v.w+pad||t< -pad||t-h>v.h+pad)continue;
+    const face=(c,a,b,d,e,f,g,j,k)=>{
+      ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(d,e);ctx.lineTo(f,g);ctx.lineTo(j,k);
+      ctx.closePath();ctx.fillStyle=c;ctx.strokeStyle=c;ctx.fill();ctx.stroke();
+      hitSurfaces.push([cell,[a,d,f,j],[b,e,g,k]]);
+    };
+    if(h>0){
+      const x1=u+(v.s>0?dx:0),y1=t+(v.s>0?dy:0);
+      const x2=u+(v.c>0?ex:0),y2=t+(v.c>0?ey:0);
+      face(west,x1,y1,x1+ex,y1+ey,x1+ex,y1+ey-h,x1,y1-h);
+      face(south,x2,y2,x2+dx,y2+dy,x2+dx,y2+dy-h,x2,y2-h);
+    }
+    const a=t-h;
+    face(top,u,a,u+dx,a+dy,u+dx+ex,a+dy+ey,u+ex,a+ey);
+  }
+  if(probe){
+    const [x,y,,,m]=probe,[u,t]=v.at(x+.5,y+.5,m/M.meter*factor);
+    $('probe').style.transform='translate('+u+'px,'+t+'px)';
+    $('probe').hidden=false;
+  }
+}
+function inspectTerrain(px,py){
+  for(let i=hitSurfaces.length-1;i>=0;i--){
+    const [cell,x,y]=hitSurfaces[i];
+    let inside=false;
+    for(let k=0,j=3;k<4;j=k++){
+      if((y[k]>py)!==(y[j]>py) && px<x[k]+(py-y[k])*(x[j]-x[k])/(y[j]-y[k]))inside=!inside;
+    }
+    if(inside){markHeight(cell);return}
+  }
+  clearProbe();
+}
+
+// Die Sockelansicht prüft ausschließlich die beiden unteren Plattenlagen.
+// Im Gesamtmodell zählt die Kontaktfläche zwischen zwei ganzen Teilen.
 const joints=$('joints'), chooser=$('jointSelect'), risk=M.sockel;
-const points=risk.punkte;
+const scope=$('jointScope'), minimum=$('jointMin'), whole=()=>scope.value==='all';
+let points=[];
 function jointLines(level){
   const grid=new Int32Array(W*D).fill(-1);
   parts.forEach(([x,y,z,w,d],i)=>{
@@ -1021,46 +1319,86 @@ function jointLines(level){
 }
 $('lowerSeams').setAttribute('d',jointLines(0));
 $('upperSeams').setAttribute('d',jointLines(1));
-$('jointCount').textContent=points.length+' kritische Noppen';
-$('jointFacts').textContent=count(risk.teile)+' Platten · '+count(risk.unten.ueberbrueckt)+
-  ' von '+count(risk.unten.gesamt)+' Fugenabschnitten der unteren Lage sind überbrückt.';
-chooser.add(new Option('Alle Kontakte zeigen','-1'));
-for(const [i,{x,y}] of points.entries()){
-  chooser.add(new Option(number(i)+' · Spalte '+(x+1)+' · Reihe '+(y+1),String(i)));
-  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-  c.setAttribute('fill','#ff872d');c.setAttribute('fill-opacity','.78');
-  c.setAttribute('stroke','white');c.setAttribute('stroke-width','1.25');
-  $('within').append(c);
+$('jointCount').textContent='Sockel '+count(risk.punkte.length)+' · Gesamt '+count(M.gesamt.punkte.length);
+for(let n=1;n<=Math.max(1,M.gesamt.max_abtrennbar);n++)
+  minimum.add(new Option(n===1?'Alle Einzelkontakte':'Ab '+n+' Teilen',String(n)));
+minimum.value=String(Math.min(3,minimum.options.length));
+// Im Plan ist z die Unterkante. Nur die beiden Kontaktpartner treffen die
+// fragliche Grenzfläche, auch bei Steinen mit drei Plattenhöhen.
+const above=new Map(),below=new Map();
+const key=(x,y,z)=>(z*D+y)*W+x;
+parts.forEach(([x,y,z,w,d,h],i)=>{
+  for(let a=x;a<x+w;a++)for(let b=y;b<y+d;b++){
+    above.set(key(a,b,z),i);below.set(key(a,b,z+h),i);
+  }
+});
+function pairAt({x,y,lage}){
+  const k=key(x,y,lage);
+  return [below.get(k),above.get(k)];
 }
-
+function groupAt(q){
+  const step=M.schritte[pairAt(q)[1]];
+  return chapterAt(step)?.name||(q.lage<M.basis?'Sockel':q.lage<M.meer?'Wasser und Grundfläche':'Relief');
+}
+function impact(q){return q.teile+(q.teile===1?' Teil':' Teile')}
+function fillJoints(){
+  const all=whole();
+  minimum.hidden=!all;
+  $('jointGrid').toggleAttribute('hidden',all);
+  $('jointKey').hidden=all;
+  $('layers').hidden=all;
+  points=all?M.gesamt.punkte.filter(q=>q.teile>=+minimum.value):risk.punkte;
+  $('jointFacts').textContent=all?
+    count(points.length)+' von '+count(M.gesamt.punkte.length)+' kritischen Kontakten · bis zu '+
+    M.gesamt.max_abtrennbar+' Teile abtrennbar. Auch verdeckte Kontakte sind markiert. Die Auswahl legt die untere Noppe frei.':
+    count(risk.teile)+' Platten · '+count(risk.unten.ueberbrueckt)+
+    ' von '+count(risk.unten.gesamt)+' Fugenabschnitten der unteren Lage sind überbrückt.';
+  chooser.replaceChildren(new Option('Übersicht · '+count(points.length)+' Kontakte','-1'));
+  const opt=document.createDocumentFragment(),circles=document.createDocumentFragment();
+  for(const [i,q] of points.entries()){
+    const index='Spalte '+(q.x+1)+' · Reihe '+(q.y+1);
+    const label=all?impact(q)+' · '+groupAt(q)+' · Lage '+q.lage+' · '+index:number(i)+' · '+index;
+    opt.append(new Option(label,String(i)));
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+    title.textContent=label;c.append(title);
+    c.setAttribute('fill',q.teile>=3?'#b84424':'#ef801d');c.setAttribute('fill-opacity','.86');
+    c.setAttribute('stroke','white');c.setAttribute('stroke-width','1.25');
+    c.onclick=()=>{chooser.value=String(i);showJoint()};
+    circles.append(c);
+  }
+  chooser.append(opt);$('within').replaceChildren(circles);
+  chooser.value='-1';showJoint();
+}
 function closeJoints(restore){
   inspecting=false;joints.open=false;
   $('risks').setAttribute('hidden','');
+  $('layers').hidden=false;
+  $('marks').disabled=false;
   if(restore){slice(levels.length);move(start())}
 }
 function showJoint(){
   const q=points[+chooser.value];
-  select(-1);slice(M.basis);
+  select(-1);slice(whole()?q?.lage||levels.length:M.basis);
   if(q){
-    const hits=[];
-    parts.forEach(([x,y,z,w,d],i)=>{
-      if(z<M.basis&&x<=q.x&&q.x<x+w&&y<=q.y&&q.y<y+d)hits.push(M.schritte[i]);
-    });
-    $('riskSpot').textContent='Bauschritte '+hits.join(' und ')+' · Ausfall betrifft '+
-      q.teile+(q.teile===1?' Teil':' Teile');
+    const hits=pairAt(q).map(i=>M.schritte[i]);
+    $('riskSpot').textContent=(whole()?groupAt(q)+' · über Lage '+q.lage+' · ':'')+
+      'Bauschritte '+hits.join(' und ')+' · Ausfall betrifft '+impact(q);
   }else $('riskSpot').textContent='';
-  move({...start(),a:0,e:90,...(q?{x:q.x+.5,y:q.y+.5,zoom:8}:{})});
+  move({...start(),a:0,e:90,...(q?{x:q.x+.5,y:q.y+.5,z:q.lage*elevation,zoom:8}:{})});
   if(stage.getBoundingClientRect().bottom<stage.clientHeight*.65)stage.scrollIntoView({block:'start'});
 }
 joints.ontoggle=()=>{
   if(joints.open){
+    if(terrain)setTerrain(false);
     if(manual)leaveBuild();
     if(isolated)select(-1);
-    inspecting=true;
+    inspecting=true;$('marks').disabled=true;
     $('risks').removeAttribute('hidden');
-    chooser.value='-1';showJoint();
+    scope.value='base';fillJoints();
   }else if(inspecting)closeJoints(true);
 };
+scope.onchange=minimum.onchange=fillJoints;
 chooser.onchange=showJoint;
 layer.max=levels.length;
 select(-1);slice(levels.length);

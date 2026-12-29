@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ DATEN = HIER / "daten"
 if (HIER.parents[1] / "skyline-toolset" / "skyline").is_dir():
     sys.path.append(str(HIER.parents[1] / "skyline-toolset"))
 import skyline
-from skyline import bestand, entwurf, stabilitaet, verbund
+from skyline import baufolge, bestand, entwurf, kosten, stabilitaet, verbund
 
 CREDIT = (
     "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright · "
@@ -30,6 +31,7 @@ PALETTE = {
     "S": "Sand Blue",
     "G": "Green",
     "D": "Dark Green",
+    "O": "Sand Green",
     "H": "Dark Bluish Grey",
     "R": "Dark Red",
     "W": "White",
@@ -52,7 +54,7 @@ FORMEN = {
     k: [
         (eid, *map(int, name.split(" ")[1::2]))
         for eid, (name, f, _, _) in KATALOG.items()
-        if f == farbe and eid not in FLIESEN
+        if f == farbe and name.startswith("Plate ")
     ]
     for k, farbe in PALETTE.items()
 }
@@ -66,7 +68,15 @@ MOSAIK = {
 }
 ZELLEN = [(x, y) for y in range(T) for x in range(B)]
 BASIS = 2
-STUFE = 32
+MEER = BASIS + 1
+# LDraw: 20 LDU Noppenabstand, 8 LDU je Plattenhöhe.
+STUFE = META["meter"] * 8 // 20
+STEINE = {
+    (v[1], *map(int, v[0].split()[1::2])): e
+    for e, v in KATALOG.items()
+    if v[0].startswith("Brick ")
+}
+HOEHE = {e: 3 if v[0].startswith("Brick ") else 1 for e, v in KATALOG.items()}
 
 
 def oberflaeche(x, y):
@@ -80,6 +90,8 @@ def oberflaeche(x, y):
         return "D"
     if wald >= 35:
         return "G"
+    if OSM["busch"][y][x] >= 35:
+        return "O"
     if OSM["feld"][y][x] >= 25:
         return "T"
     if DSM["mittel_dm"][y][x] > 1700:
@@ -87,20 +99,20 @@ def oberflaeche(x, y):
     return "T"
 
 
+def hoehen_dm():
+    """Unverrundete Zellhöhen in dm über Meer, ohne Siedlungs- und Sockelaufschlag."""
+    result = {(x, y): max(0, DSM["mittel_dm"][y][x]) for x, y in ZELLEN if OSM["land"][y][x]}
+    for ort in lade("gipfel"):
+        x, y = ort["zelle"]
+        if (x, y) not in result or META["inseln"][OSM["land"][y][x] - 1] != ort["insel"]:
+            raise ValueError(f"Gipfelzelle prüfen: {ort['name']}")
+        result[x, y] = 10 * ort["meter"]
+    return result
+
+
 def relief():
-    """Eine Lage Land plus ein Höhenschritt pro volle 32 m über Meer."""
-    peaks = {}
-    for x, y in ZELLEN:
-        insel = OSM["land"][y][x]
-        if insel in (1, 3):
-            peaks[insel] = max(peaks.get(insel, (-1,)), (DSM["maximum_dm"][y][x], x, y))
-    spitzen = {(x, y): h for h, x, y in peaks.values()}
-    boden = {}
-    for x, y in ZELLEN:
-        if OSM["land"][y][x]:
-            dm = spitzen.get((x, y), DSM["mittel_dm"][y][x])
-            boden[x, y] = 1 + max(0, dm) // (10 * STUFE)
-    return boden
+    """Die erste Landplatte liegt bündig mit dem Wasser. Halbe Stufen aufrunden."""
+    return {p: 1 + (h + 5 * STUFE) // (10 * STUFE) for p, h in hoehen_dm().items()}
 
 
 def unterbau(boden):
@@ -173,8 +185,10 @@ def gestalte():
         lagen.append(("Mittelmeer" if z == BASIS else "Küstensockel", punkte))
     for z in range(1, max(boden.values()) + 1):
         feld = {p: (oberflaeche(*p) if h == z else "T") for p, h in boden.items() if h >= z}
-        lagen.append((f"Relief · ab {(z - 1) * STUFE} m", feld))
+        lagen.append((f"Relief · {(z - 1) * STUFE} m", feld))
 
+    # Dieselbe physische Bezugsebene auch für Land unterhalb der ersten halben Stufe.
+    lagen[BASIS][1].update(dict.fromkeys(sockelflaeche(boden) - boden.keys(), "M"))
     lagen[BASIS][1].update(schild())
     orte = []
     for ort, formen in architektur(boden):
@@ -219,7 +233,38 @@ def raster(feld):
     return ["".join(feld.get((x, y), ".") for x in range(B)) for y in range(T)]
 
 
-def baue(lagen, optimieren=True, *, referenz=False):
+def architekturplatten(schichten, steine):
+    """Ersetze deckungsgleiche Dreiergruppen. Unterstützende Platten bleiben davor.
+
+    Füge den Stein beim frühesten Schritt ein. Keine drei unterschiedlichen
+    Farben oder versetzten Fugen zusammenziehen. Der Verlegeplan der anderen
+    Lagen ändert sich dabei nicht.
+    """
+    folgt = [set(lage) for lage in schichten]
+    for i, lage in enumerate(schichten):
+        gruppe = []
+        for teil in lage:
+            if teil not in folgt[i]:
+                continue
+            eid, x, y, w, h = teil
+            ersatz = STEINE.get((KATALOG[eid][1], min(w, h), max(w, h)))
+            if (
+                steine
+                and ersatz
+                and i + 2 < len(folgt)
+                and teil in folgt[i + 1]
+                and teil in folgt[i + 2]
+            ):
+                folgt[i + 1].remove(teil)
+                folgt[i + 2].remove(teil)
+                gruppe.append((ersatz, x, y, w, h))
+            else:
+                gruppe.append(teil)
+        if gruppe:
+            yield i, gruppe
+
+
+def baue(lagen, optimieren=True, *, referenz=False, steine=True, cache=True):
     darunter, seiten, teile = [], [], {}
     boden = relief()
     start = unterbau(boden)
@@ -233,7 +278,24 @@ def baue(lagen, optimieren=True, *, referenz=False):
             charge = gruppe[offset : offset + 16]
             for eid, *_ in charge:
                 teile[eid] = KATALOG[eid]
-            seiten.append({"s": len(seiten) + 1, "name": name, "items": [[*p, z] for p in charge]})
+            seiten.append(
+                {
+                    "s": len(seiten) + 1,
+                    "name": name,
+                    "items": [[*p, z + HOEHE[p[0]] - 1] for p in charge],
+                }
+            )
+
+    # Erst wenige lose Platten, dann sofort durch eine Deckplatte klemmen.
+    # Aufeinanderfolgende Deckplatten können einen Schritt teilen.
+    stapel = []
+    for grund, deck in baufolge.verriegeln(*sockel, lose=16 if referenz else 6):
+        if grund:
+            schritte(stapel, "Mittelmeer", 2)
+            stapel = []
+            schritte(grund, "Küstensockel", 1)
+        stapel.append(deck)
+    schritte(stapel, "Mittelmeer", 2)
 
     # Das Relief einschließlich des Höhenausgleichs bleibt ein eigener Bauabschnitt.
     landschaft = [(name, feld.copy()) for name, feld in lagen]
@@ -243,6 +305,11 @@ def baue(lagen, optimieren=True, *, referenz=False):
             for p, farbe in form.items():
                 if landschaft[i][1].pop(p) != farbe:
                     raise ValueError(f"Falsche Farbe bei {ort['name']}")
+    fest = lade("reliefplan") if cache and optimieren else {}
+    if fest and set(map(int, fest)) != {
+        z for z, (_, f) in enumerate(landschaft, 1) if z > BASIS and f
+    }:
+        raise ValueError("Lagen des Reliefplans prüfen")
     unterlagen = {}
     for z, (name, feld) in enumerate(landschaft, 1):
         if not feld:
@@ -266,9 +333,27 @@ def baue(lagen, optimieren=True, *, referenz=False):
                 or any((e, min(b, t), max(b, t)) not in FORMEN["M"] for e, x, y, b, t in platten)
             ):
                 raise ValueError(f"Sockel für Lage {z} neu prüfen")
+        elif fest:
+            platten = fest[str(z)]
+            belegt = set()
+            for e, x, y, b, t in platten:
+                if e not in KATALOG or KATALOG[e][0] != f"Plate {min(b, t)} × {max(b, t)}":
+                    raise ValueError(f"Unpassende Platte {e}")
+                for i in range(x, x + b):
+                    for j in range(y, y + t):
+                        p = i, j
+                        if p in belegt or p not in feld:
+                            raise ValueError(f"Überlappung oder falsches Relief bei {p}")
+                        if (p not in boden or BASIS + boden[p] <= z) and KATALOG[e][1] != PALETTE[
+                            feld[p]
+                        ]:
+                            raise ValueError(f"Reliefplan aktualisieren, Farbe bei {p} in Lage {z}")
+                        belegt.add(p)
+            if belegt != feld.keys():
+                raise ValueError(f"Unvollständige Lage {z}")
         else:
             platten = fusion(belegen(raster(feld), FORMEN, darunter))
-        if optimieren and z > BASIS:
+        if optimieren and z > BASIS and not fest:
             gedeckt = lagen[z][1] if z < len(lagen) else {}
             fix = {
                 p: c
@@ -277,31 +362,58 @@ def baue(lagen, optimieren=True, *, referenz=False):
             }
             platten = fusion(streifen(platten, fix, darunter, FORMEN))
         darunter = sorted(platten, key=lambda a: (a[2] // 12, a[1] // 16, a[2], a[1]))
-        schritte(darunter, name, z)
+        if z > BASIS:
+            schritte(darunter, name, z)
         unterlagen[z] = darunter
         if z == BASIS:
-            # Feste Referenz für die Gestaltung ab Lage 3. So bleiben alle
-            # oberen Platten und Fliesen beim Austausch des Sockels erhalten.
-            darunter = sorted(start[z - 1], key=lambda a: (a[2] // 12, a[1] // 16, a[2], a[1]))
+            # Auch beim Vergleich den identischen Aufbau über dem Sockel verwenden.
+            darunter = lade("sockel")[z - 1]
     # Keine Höhenlage zweier Bauwerke in einem Bauschritt vermischen.
     # Auch am Übergang vom Relief die tatsächlichen Fugen berücksichtigen.
     for ort, formen in bauten:
         darunter = unterlagen[ort["sockel"]]
-        for z, form in enumerate(formen, ort["sockel"] + 1):
+        schichten = []
+        for form in formen:
             darunter = fusion(belegen(raster(form), FORMEN, darunter))
-            schritte(darunter, ort["name"], z)
-    return {"pages": seiten, "parts": teile}
+            schichten.append(darunter)
+        for i, gruppe in architekturplatten(schichten, steine):
+            schritte(gruppe, ort["name"], ort["sockel"] + 1 + i)
+    return {
+        "pages": seiten,
+        "parts": teile,
+        "credit": CREDIT,
+        "lizenz": "Design CC BY 4.0 · OSM-Daten ODbL 1.0 · siehe LICENSES.md",
+        "massstab": {"meter_pro_noppe": META["meter"], "meter_pro_platte": STUFE, "meer": MEER},
+    }
 
 
 def vorschau(plan, orte):
     dateien = export(plan)
     basis = stabilitaet.analysiere(plan)
     fugen = basis["fugen"][0]
+    gesamt = stabilitaet.analysiere(plan, bis=None)
+    boden = relief()
+    farben = {v[1]: v[2] for v in KATALOG.values()}
+    preise = kosten.analysiere(plan, lade("kosten"))
+    if not preise["vollstaendig"]:
+        raise ValueError("Kostenprofil ergänzen")
     orte = [o.copy() for o in orte]
     for ort in orte:
         sequenz = [s["s"] for s in plan["pages"] if s["name"] == ort["name"]]
         ort.update(start=sequenz[0], ende=sequenz[-1])
     return {
+        "kosten": {k: preise[k] for k in ("masse_mg", "preis_cent", "stand")},
+        "meer": MEER,
+        "gipfel": lade("gipfel"),
+        "relief": [
+            [x, y, BASIS + boden[x, y], farben[PALETTE[oberflaeche(x, y)]], dm / 10]
+            for (x, y), dm in hoehen_dm().items()
+        ],
+        "gesamt": {
+            "punkte": gesamt["engstellen"],
+            "teile": gesamt["teile"],
+            "max_abtrennbar": gesamt["max_abtrennbar"],
+        },
         "sockel": {
             "unten": fugen["unten"],
             "oben": fugen["oben"],
@@ -319,7 +431,7 @@ def vorschau(plan, orte):
         "csv": dateien["pick-a-brick.csv"],
         "schritte": [s["s"] for s in plan["pages"] for _ in s["items"]],
         "teile": [
-            [x, y, z - 1, b, t, 1, KATALOG[eid][2], eid]
+            [x, y, z - HOEHE[eid], b, t, HOEHE[eid], KATALOG[eid][2], eid]
             for s in plan["pages"]
             for eid, x, y, b, t, z in s["items"]
         ],
@@ -327,10 +439,10 @@ def vorschau(plan, orte):
         "quelle": CREDIT,
         "kueste": lade("kueste"),
         "note": f"Das Wasserband ist {RADIUS} Noppen breit. Für den Schriftzug EIVISSA ist es im Südwesten erweitert. "
-        "Die Höhen sind fünffach überhöht. "
+        "Küste und Gelände haben denselben Maßstab 1 : 50.000. Eine Platte entspricht 160 m. Das Baurelief rundet auf die nächste Platte. "
         "Die Bauwerke sind vergrößerte Symbole am jeweiligen Standort. "
         "Im Süden markieren blaugraue Platten die Salzbecken. "
-        "Die dunklen und hellen Grüntöne zeigen unterschiedliche Waldanteile.",
+        "Die Grüntöne zeigen Waldanteile, Sandgrün steht für Buschland.",
     }
 
 
@@ -342,8 +454,10 @@ def export(plan):
     """Der kompakte Plan braucht keine wiederholten Listen der Standardnoppen."""
     gesamt = bestand.summen(bestand.bedarf(plan))
     kopf = (
-        "0 Eivissa (Ibiza) - Open Brick Atlas\n0 Name: ibiza.ldr\n0 !LDRAW_ORG Unofficial_Model\n"
-        "0 // 400 m/stud, vertical exaggeration 5x, overscale landmarks\n0 // " + CREDIT + "\n"
+        "0 Eivissa (Ibiza) - Open Brick Atlas\n0 Name: ibiza.ldr\n0 Author: Open Brick Atlas\n0 !LDRAW_ORG Unofficial_Model\n0 !LICENSE Design CC BY 4.0, OSM data ODbL 1.0 - see LICENSES.md\n"
+        "0 // 400 m/stud, 160 m/plate above layer 3, 1:50000, overscale landmarks\n0 // "
+        + CREDIT
+        + "\n"
     )
     # Das Toolset kennt für die Koordinaten nur rechteckige Platten und Steine.
     # Die sieben flachen Fliesen haben dieselben Außenmaße und denselben Ursprung.
@@ -371,11 +485,25 @@ def ausgabe():
         action="store_true",
         help="ursprünglichen Sockel für den Vergleich erzeugen",
     )
+    parser.add_argument(
+        "--revision", help="Git-SHA für unveränderliche Quellenlinks der HTML-Datei"
+    )
     args = parser.parse_args()
+    if args.revision and not re.fullmatch(r"[a-f0-9]{40}", args.revision):
+        parser.error("--revision erwartet eine vollständige Git-SHA")
     lagen, orte = gestalte()
     plan = baue(lagen, referenz=args.referenz)
     daten = kompakt(vorschau(plan, orte))
     html = (HIER / "ansicht.html").read_text(encoding="utf-8")
+    if args.revision:
+        repo = "https://github.com/open-brick-atlas/ibiza-skyline"
+        for link in ("tree", "blob"):
+            html = html.replace(f"{repo}/{link}/main/", f"{repo}/{link}/{args.revision}/")
+        for bild in ("ibiza.jpg", "dalt-vila.jpg"):
+            html = html.replace(
+                f'href="https://open-brick-atlas.github.io/ibiza-skyline/{bild}"',
+                f'href="{repo}/blob/{args.revision}/insel/{bild}"',
+            )
     if html.count("__MODELL__") != 1:
         raise ValueError("Vorlage prüfen")
     payload = daten.replace("<", r"\u003c")
