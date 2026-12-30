@@ -1,10 +1,55 @@
-# Eivissa · Wie hält der Sockel zusammen?
+# Eivissa · Wie hält das Modell zusammen?
 
-[Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/6d8023e7720e15cb17177bdba93f0fef836c86c6)
+[Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/d2cce7979455be92cc698fb4b0c79d7282f5e848)
 
-Der Vergleich dokumentiert den [Sockelstand vor dem Ausbau der Architektur](https://github.com/open-brick-atlas/ibiza-skyline/tree/aca2e7f5b492ff192857c29f800ecced90a70f2d). Die ersten drei Lagen einschließlich des Schriftzugs sind im [Entwurf mit 19 Orten](README.md#bauwerke-und-standorte) unverändert. Für den Gesamtbedarf dieses Entwurfs gilt die [aktuelle Teileliste](modell/pick-a-brick.csv).
+## Vergleich der drei aktuellen Baupläne
 
-Im [Ausgangsplan](https://github.com/open-brick-atlas/ibiza-skyline/blob/6de01982a56f5d5543b4a4ea0aad0a41b122e90f/insel/modell/plan.json) verläuft eine Fuge über 24 Noppen durch beide Sockellagen. Die neue Anordnung überbrückt jede Innenfuge des Sockels. Bei unverändertem Umriss und dunkelblauer Farbe braucht sie sechs Platten weniger. Alle 3.351 Teile ab Lage 3 behalten Form, Farbe und Position. Der Sockel endet jetzt mit Schritt 30. Die späteren Schrittnummern verringern sich um eins.
+Die [Prüfung](pruefen.sh) kontrolliert Auflage, Zusammenhalt und die folgenden Obergrenzen je Plan. Die Werte zeigen jeweils die Zahl deckungsgleicher Fugenabschnitte, die Zahl kritischer Einzelkontakte und die größte abtrennbare Gruppe in Teilen.
+
+| Höhenfaktor | Lagen 1 und 2 | Lagen 1 bis 3 | Alle Lagen |
+|---|---:|---:|---:|
+| 1× | 0 / 29 / 1 | 340 / 205 / 1 | [1.127 / 573 / 3](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/gesamt.json) |
+| 2,5× | 0 / 29 / 1 | 239 / 199 / 2 | [2.206 / 865 / 4](https://open-brick-atlas.github.io/ibiza-skyline/modell/2-5x/gesamt.json) |
+| 5× | 0 / 29 / 1 | 196 / 138 / 2 | [2.957 / 987 / 9](https://open-brick-atlas.github.io/ibiza-skyline/modell/5x/gesamt.json) |
+
+Der Sockel ist bei allen drei Modellen identisch. Bei 2,5× und 5× sitzt die größte abtrennbare Gruppe an Es Vedrà. Die Bauhilfe markiert das Teil über dem Einzelkontakt in Schritt 398. Die Prüfung beschreibt den Noppenverbund. Für eine Aussage über die Belastbarkeit ist ein Probebau erforderlich. Die Grenzwerte sichern den jeweiligen Entwurfsstand gegen Verschlechterungen.
+
+Die folgenden Abschnitte dokumentieren die Optimierung der 1×-Referenz. Der ältere 5×-Entwurf bei `18a7e87` hatte einen anderen Aufbau.
+
+## Was sich am gesamten Modell ändert
+
+Der [Review zum Stand 18a7e87](https://github.com/open-brick-atlas/ibiza-skyline/issues/1) fand bis zu acht Teile, die nur an einer Noppe hingen. Die Prüfung umfasst jetzt jede Lage bis zur höchsten Oberkante. Alle 3.113 Teile sind verbunden. Jede Unterseite oberhalb der ersten Lage hat auf jeder Zelle eine Auflage. Eine durchgehende Platte oder ein Stein zählt jeweils als ein Teil. Im Inneren eines Steins gibt es keine Noppenverbindung.
+
+| Größe | [Bisher, 5× Höhe](https://github.com/open-brick-atlas/ibiza-skyline/tree/18a7e87) | 1× Höhe mit Streifensuche | 1× Höhe mit Suche je ganzer Lage |
+|---|---:|---:|---:|
+| Teile | 4.297 | 3.371 | 3.113 |
+| Sorten | 82 | 83 | 91 |
+| Platten 1 × 1 | 1.240 | 1.075 | 768 |
+| Geschätzte Masse | 4,132 kg | 2,932 kg | 2,888 kg |
+| Warenwert | 582,95 € | 427,06 € | 410,92 € |
+| Kritische Einzelkontakte | 957 | 865 | 573 |
+| Größte abtrennbare Gruppe | 8 | 3 | 3 |
+| Deckungsgleiche Fugenabschnitte über alle Lagen | 2.582 | 1.556 | 1.127 |
+| Lagen | 24 | 21 | 21 |
+| Bauschritte | 436 | 572 | 557 |
+
+Der erste Vergleich enthält den Wechsel zum [maßstäblichen Relief](README.md#relief-und-rundung), den neuen Wasserspiegel, andere Türme und eine feinere Baufolge. Nur die beiden rechten Spalten isolieren den Einfluss der Plattenwahl bei gleicher Geometrie. Sie spart 258 Teile und 16,14 €, benötigt aber acht zusätzliche Sorten. Die längere Schrittfolge entsteht vor allem dadurch, dass die Anleitung kleine Gruppen von Sockelplatten sofort miteinander verbindet.
+
+Das [Kostenprofil](daten/kosten.json) enthält Katalogmassen je Form in mg und Referenzpreise je Element in Eurocent vom 29.12.2026. Für alle drei Spalten gelten dieselben Annahmen. Die Preise enthalten weder Versand noch Service und garantieren keine Lieferbarkeit. Die Massen vernachlässigen Farb- und Produktionsunterschiede. Bei einem exakten Bestand des alten Modells fehlen rechnerisch 433 Teile in 43 Sorten, 1.617 Teile in 34 Sorten bleiben übrig. Die zwei grünen Platten 1 × 8 (346028) gehören in die Schritte 341 und 344.
+
+### Welche Teile hängen noch an einer Noppe?
+
+Von 14.158 Noppenkontakten im fertigen Modell sind 573 kritisch. 556 halten jeweils ein Teil, elf halten zwei Teile und sechs halten drei. Die **sechs Dreiergruppen** lassen sich in der Ansicht unter **Verbindungen prüfen → Gesamtmodell** nach Größe filtern. Sie betreffen Dalt Vila, die Kirche von Santa Eulària und vier Leuchttürme. Die beiden Gipfel haben jeweils noch eine einzeln gehaltene Platte. Beim Far de ses Coves Blanques verringert sich die größte Gruppe von acht auf drei, bei Tagomago und Botafoc jeweils von sieben auf drei Teile.
+
+Die drei zuvor besonders schmalen Schäfte erhalten je einen weißen Stein 1 × 2 über drei Plattenhöhen. Hinzu kommen vier weiße Steine 1 × 1 an weiteren Orten. Sie ersetzen zusammen 21 Platten. Durch den Wechsel auf reale Höhen entfällt der hohe Kern des früheren Reliefs. Es gibt im unveränderten Geländeraster oberhalb des Meeresspiegels nur drei Zellen mit drei Zusatzlagen. Diese enden bereits an der Oberfläche. Der Plan bleibt voll unterstützt und enthält keine Hohlräume.
+
+### Übergang zwischen Sockel und Gelände
+
+Der frühere Sockel war in Lage 3 nur teilweise überdeckt. Von 1.768 Fugenabschnitten in Lage 2 waren 929 überbrückt, 743 offen und 96 deckungsgleich mit einer Fuge darüber. Die neue Lage 3 schließt den Wassersaum bis zur Höhe des tiefsten Landes. Jetzt sind **1.428 überbrückt, 0 offen und 340 deckungsgleich**. Die längste gemeinsame Fuge wächst von sieben auf neun Noppen, die Zahl kritischer Kontakte in den ersten drei Lagen von 137 auf 205. Jede dieser Verbindungen hält in diesem Zwischenstand höchstens ein Teil. Die CI prüft diesen Übergang separat.
+
+## Vergleich der beiden Sockelanordnungen
+
+Beide Varianten tragen im folgenden Vergleich denselben neuen Aufbau ab Lage 3. Im [ursprünglichen Sockel](https://github.com/open-brick-atlas/ibiza-skyline/blob/6de01982a56f5d5543b4a4ea0aad0a41b122e90f/insel/modell/plan.json) verläuft eine Fuge über 24 Noppen durch beide Sockellagen. Die optimierte Anordnung aus dem bisherigen Modell bleibt geometrisch erhalten. Die Reihenfolge ändert sich. Nach zwei Grundplatten klemmt eine 6 × 6-Platte beide zusammen. Jede weitere Deckplatte schließt an den bestehenden Verbund an. Es liegen zu keinem Zeitpunkt mehr als sechs Grundplatten lose. Die 474 Sockelplatten sind in Schritt 238 fertig.
 
 ![Vergleich der unteren Platten, überbrückten und deckungsgleichen Fugen sowie kritischen Kontakte](sockelvergleich.svg)
 
@@ -19,21 +64,21 @@ Im [Ausgangsplan](https://github.com/open-brick-atlas/ibiza-skyline/blob/6de0198
 | Kritische Noppen im Sockel | 122 | 29 |
 | Größte bei Ausfall eines Kontakts abtrennbare Gruppe | 4 Teile | 1 Teil |
 | 1 × 1-Platten im Sockel | 85 | 29 |
-| Deckungsgleiche Abschnitte zwischen Sockel und Lage 3 | 105 | 96 |
-| Längste gemeinsame Fuge zwischen Lage 2 und 3 | 8 | 7 |
-| Deckungsgleiche Abschnitte über alle 19 Lagen | 2.470 | 2.229 |
+| Deckungsgleiche Abschnitte zwischen Sockel und Lage 3 | 531 | 340 |
+| Längste gemeinsame Fuge zwischen Lage 2 und 3 | 21 | 9 |
+| Deckungsgleiche Abschnitte über alle 21 Lagen | 1.550 | 1.127 |
 
 ## Was die Prüfung misst
 
-Ein Abschnitt entspricht einer Noppenbreite zwischen zwei verschiedenen Platten. Eine Gegenplatte muss auf beiden Seiten der Fuge greifen. Rechtwinklige Kreuzungen sind zulässig. Da sich beim Umlegen auch die gesamte Fugenlänge ändert, sind Zähler und Nenner getrennt angegeben. Eine vollständige Überbrückung gilt hier für die beiden Sockellagen. Das Relief bedeckt nur einen Teil des Sockels.
+Ein Abschnitt entspricht einer Noppenbreite zwischen zwei verschiedenen Platten. Eine Gegenplatte muss auf beiden Seiten der Fuge greifen. Rechtwinklige Kreuzungen sind zulässig. Da sich beim Umlegen auch die gesamte Fugenlänge ändert, sind Zähler und Nenner getrennt angegeben. Eine vollständige Überbrückung gilt hier für die beiden Sockellagen. Oberhalb von Lage 3 nimmt die bedeckte Fläche mit der Höhe ab.
 
-Die [Kontaktanalyse](https://github.com/open-brick-atlas/skyline-toolset/blob/6d8023e7720e15cb17177bdba93f0fef836c86c6/skyline/stabilitaet.py) verbindet Platten über tatsächlich belegte Noppen benachbarter Lagen. Die [Grafik](vergleich.py) prüft den Verbund unabhängig durch einzelnes Entfernen der Kontakte ohne parallele Verbindung. Beide Verfahren finden genau 29 kritische Noppen. Jede davon hält eine einzelne 1 × 1-Platte am Rand. Die 29 Stellen lassen sich in der zugehörigen 3D-Ansicht unter **Sockel prüfen** mit Spalte, Reihe und beiden Bauschritten aufrufen.
+Die [Kontaktanalyse](https://github.com/open-brick-atlas/skyline-toolset/blob/d2cce7979455be92cc698fb4b0c79d7282f5e848/skyline/stabilitaet.py) verbindet Platten über tatsächlich belegte Noppen benachbarter Lagen. Die [Grafik](vergleich.py) prüft den Verbund unabhängig durch einzelnes Entfernen der Kontakte ohne parallele Verbindung. Beide Verfahren finden genau 29 kritische Noppen. Jede davon hält eine einzelne 1 × 1-Platte am Rand. Die 29 Stellen lassen sich in der zugehörigen 3D-Ansicht unter **Verbindungen prüfen → Sockel** mit Spalte, Reihe und beiden Bauschritten aufrufen.
 
 **Warum ein Rest bleibt.** An 17 Küstenspitzen hat eine Zelle nur eine direkte Nachbarzelle. Würden in beiden Lagen längere Rechtecke diese Spitze bedecken, müssten beide einreihig in Richtung der Nachbarzelle laufen. Zu den seitlichen Zellen neben dieser Nachbarzelle entstünden zwangsläufig deckungsgleiche Fugen. Für vollständigen Fugenversatz braucht jede dieser Spitzen also eine 1 × 1-Platte. Das sind mindestens 17 kritische Kontakte im isolierten Sockel. Für die weiteren zwölf ist keine solche Notwendigkeit nachgewiesen.
 
 ## Biegung unter zwei Modelllasten
 
-Das [lineare Federmodell](https://github.com/open-brick-atlas/skyline-toolset/blob/6d8023e7720e15cb17177bdba93f0fef836c86c6/skyline/biegung.py) lässt jede starre Platte senkrecht ausweichen und um zwei Achsen kippen. Kontakte wirken als vertikale Federn und Drehfedern. Zwei gleich große entgegengesetzte Momente sind über die beiden äußeren Fünftel der Breite bzw. Tiefe verteilt. Die Referenzplatte entfernt starre Bewegungen. Die Rechenkontrolle erfasst auch das Gleichgewicht an der Referenzplatte und die Reziprozität der beiden Kreuzantworten.
+Das [lineare Federmodell](https://github.com/open-brick-atlas/skyline-toolset/blob/d2cce7979455be92cc698fb4b0c79d7282f5e848/skyline/biegung.py) lässt jede starre Platte senkrecht ausweichen und um zwei Achsen kippen. Kontakte wirken als vertikale Federn und Drehfedern. Zwei gleich große entgegengesetzte Momente sind über die beiden äußeren Fünftel der Breite bzw. Tiefe verteilt. Die Referenzplatte entfernt starre Bewegungen. Die Rechenkontrolle erfasst auch das Gleichgewicht an der Referenzplatte und die Reziprozität der beiden Kreuzantworten.
 
 Die Tabelle gibt die dimensionslose Nachgiebigkeit der beiden Sockellagen an. Kleinere Werte bedeuten bei derselben Modelllast weniger Verformung. Mit Noppenabstand a, vertikaler Steifigkeit k und Drehsteifigkeit kᵣ ist β = kᵣ/(k a²). Die drei Werte sind Annahmen für einen Empfindlichkeitstest.
 
@@ -47,25 +92,27 @@ Die CI prüft außerdem, ob die Differenz der beiden Nachgiebigkeitsmatrizen fü
 
 **Grenzen und Probebau.** Die Klemmkräfte sind ungemessen. Spiel, Plattenbiegung, Ablösung und das Gewicht von Gelände und Gebäuden fehlen im Modell. Für einen Versuch die zwei Sockel auf gleicher Unterlage vergleichen und besonders die markierten Spitzen sowie die schmalen Übergänge zu den Nebeninseln prüfen. Für den Transport flächig unterstützen. Eine Traglast folgt aus dieser Rechnung nicht.
 
-## Wiederholen
+## Optimierung und Reproduktion
 
-Vom Projektstamm aus mit dem [festgelegten Toolset](../README.md#selbst-erzeugen). Die normale Erzeugung verwendet die gespeicherte Anordnung. Nur die erneute Suche braucht g++ mit C++17. Der Vergleich der Biegung benötigt die optionalen Python-Pakete.
+Die [Suche](optimieren.py) betrachtet in jeder Lage alle im Katalog verfügbaren rechteckigen Platten und beide Orientierungen. Jede Zelle muss genau einmal belegt sein. Farben der Geländeoberseite, des Wassers und der Ausgleichsplatten für Bauwerke sind fest. Unter einer weiteren Geländeschicht ist die Farbe frei. Einzelne Seitenflächen können dort sichtbar sein. Die Fliesen des Schriftzugs, die Sockelplatten und die architektonischen Formen bleiben fest.
+
+Zur Preisangabe in Cent kommen für die Auswahl 12 Punkte je Teil und weitere 20 für eine 1 × 1-Platte. Eine überbrückte Fuge der Schicht darunter zählt in Lage 3 zehn Punkte, sonst fünf. Eine überbrückte Fuge der Schicht darüber zählt vier. Die Suche zieht diese Punkte ab. Die Gewichte sind Entwurfsentscheidungen. Die physikalische Steifigkeit geht nicht in diese Zielfunktion ein. Nach einem Durchgang von unten nach oben werden die Lagen 3 und 4 erneut berechnet. Das Verfahren optimiert je Lage bei festen Nachbarn. Für das ganze Modell gibt es keinen Nachweis eines globalen Minimums.
+
+Vom Projektstamm mit dem [festgelegten Toolset](../README.md#selbst-erzeugen) ausführen. Die Zielordner und die Ausgabedatei der Suche müssen neu sein. Die gespeicherten [Sockelplatten](daten/sockel.json) und [Reliefplatten](daten/reliefplan.json) genügen für den normalen Aufbau. Die optionale Suche wurde mit Python 3.12, NumPy 2.3.5 und SciPy 1.17.0 durchgeführt. Andere Solver-Versionen können bei gleichwertigen Anordnungen anders entscheiden.
 
 ```sh
 export PYTHONPATH=../skyline-toolset
-python3 -m pip install "../skyline-toolset[mechanik]"
+python3 -m pip install "../skyline-toolset[mechanik]" numpy==2.3.5 scipy==1.17.0
 python3 insel/bauen.py --referenz ausgabe/alt
 python3 insel/bauen.py ausgabe/neu
 python3 -m skyline stabilitaet --plan ausgabe/alt/plan.json --biegung --json ausgabe/alt.json
 python3 -m skyline stabilitaet --plan ausgabe/neu/plan.json --biegung --json ausgabe/neu.json --zusammenhaengend --max-fugen 0 --max-engstellen 29
+python3 -m skyline stabilitaet --plan ausgabe/neu/plan.json --gesamt --volle-auflage --zusammenhaengend --max-engstellen 573 --max-abtrennbar 3 --json ausgabe/gesamt.json
+python3 -m skyline kosten --plan ausgabe/neu/plan.json --katalog insel/daten/kosten.json --streng
 python3 insel/vergleich.py ausgabe/alt/plan.json ausgabe/neu/plan.json ausgabe/vergleich.svg
 python3 -m unittest discover -s insel -v
-python3 -m skyline sockel --plan ausgabe/alt/plan.json --katalog insel/daten/katalog.json --laeufe insel/daten/suchlaeufe.json --json ausgabe/variante.json
-cmp ausgabe/variante.json insel/daten/sockel.json
+python3 insel/optimieren.py ausgabe/suche.json
+cmp ausgabe/suche.json insel/daten/reliefplan.json
 ```
 
-Der [Suchpfad](daten/suchlaeufe.json) der ausgewählten Variante umfasst sechs aufeinanderfolgende Läufe mit zusammen 905.000 Umbauversuchen. Der Generator prüft die [gespeicherten Platten](daten/sockel.json) gegen die tatsächliche Wasserfläche. Bei der Auswahl galten vollständige Überbrückung, ein zusammenhängender Sockel, höchstens 480 Platten und keine Verschlechterung der gemeinsamen Fugen zur dritten Lage. Anschließend wurden kritische Kontakte und Biegung verglichen. Die mechanischen Werte beurteilen fertige Varianten. Sie gehen nicht direkt in jeden Suchschritt ein. Der Suchpfad wurde mit g++ 14 reproduziert. Andere Laufzeitbibliotheken können bei der heuristischen Suche abweichen.
-
-**Stückliste für den Sockelvergleich.** Der optimierte Stand mit neun Orten umfasst 3.825 Teile in 80 Sorten. Gegenüber dem alten rechnerischen Bedarf werden 116 zusätzliche Exemplare in elf Sorten benötigt, während 122 Exemplare in acht anderen Sorten entfallen. Ein bereits vorhandener Bestand muss daher separat mit der neuen Liste abgeglichen werden.
-
-**Entwurf mit 19 Orten.** Der rechnerische Bedarf steigt auf 4.297 Teile in 82 Sorten. Bei einem exakten Bestand der 3.825 Teile aus dem Sockelstand fehlen 506 Exemplare in 42 Sorten und 34 Exemplare in zehn Sorten bleiben übrig. Der Bedarf an grünen Platten 1 × 8 (346028) steigt von 36 auf 38. Die Sockelplatten selbst bleiben unverändert.
+Der [frühere Suchpfad für den Sockel](daten/suchlaeufe.json) mit 905.000 Umbauversuchen hängt von der damaligen dritten Lage ab. Für diese C++-Suche gelten der [alte Daten- und Werkzeugstand samt Befehlen](https://github.com/open-brick-atlas/ibiza-skyline/blob/18a7e87/insel/VERBUND.md#wiederholen). Die heutige Option `--referenz` tauscht nur den Sockel, damit der Einfluss seiner Anordnung unabhängig vom Relief messbar bleibt.

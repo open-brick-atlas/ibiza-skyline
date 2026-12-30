@@ -70,8 +70,10 @@ def skizze():
 
 def reproduzieren():
     umgebung = os.environ.copy()
-    pfade = [umgebung.get("PYTHONPATH"), str(WURZEL.parent / "skyline-toolset")]
-    umgebung["PYTHONPATH"] = os.pathsep.join(p for p in pfade if p)
+    # Der Unterprozess wechselt nach skizze/. Relative Suchpfade vorher auflösen.
+    pfade = [os.path.abspath(p) for p in umgebung.get("PYTHONPATH", "").split(os.pathsep) if p]
+    pfade.append(str(WURZEL.parent.parent / "skyline-toolset"))
+    umgebung["PYTHONPATH"] = os.pathsep.join(pfade)
 
     def skyline(*args):
         subprocess.run([sys.executable, "-B", "-m", "skyline", *args],

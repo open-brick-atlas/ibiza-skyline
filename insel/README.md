@@ -1,56 +1,100 @@
 # Eivissa vom Küstenpolygon bis zur Platte
 
-[Projektübersicht](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv)
+[Projektübersicht](../README.md) · [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Stabilität und Optimierung](VERBUND.md)
+
+Im [Höhenvergleich](https://open-brick-atlas.github.io/ibiza-skyline/) gibt es drei eigenständige Baupläne mit identischem Küstenraster und Sockel. **Die nachfolgenden Tabellen, Schritte und Grenzwerte beziehen sich auf die Referenz 1×**, soweit keine andere Variante angegeben ist. Die Werte für alle drei stehen im [Prüfbericht](VERBUND.md) und in [varianten.json](https://open-brick-atlas.github.io/ibiza-skyline/varianten.json).
+
+**Bei 1× haben Küstenlinie und Gelände auf allen drei Achsen denselben Maßstab von 1 ∶ 50.000.** Wer die Proportionen prüfen möchte, wählt im 1×-Modell **Gelände** und blendet **Küstenlinie** ein. Beim Drehen der Insel bleibt die Linie auf Meereshöhe. Ein Klick auf eine Landzelle zeigt ihre Höhe und die entsprechende Zahl ganzer Platten im Bauplan. Die 19 Bauwerke sind zur besseren Erkennbarkeit vergrößert und in dieser Ansicht ausgeblendet.
 
 ## Geografische Grundlage
 
-Die Insel liegt vollständig im Ausschnitt von 44,8 × 35,2 km. Das Raster beginnt in der Nordwestecke bei Rechtswert 340.450 m und Hochwert 4.332.500 m in WGS 84 / UTM 31N (EPSG:32631). Eine Zelle ist 400 × 400 m groß. x wächst nach Osten, y nach Süden. Norden in der Draufsicht entspricht Gitternord. Im Plan beginnen die Indizes bei 0, in der Bauansicht bei 1.
+Das geografische Raster misst 112 × 88 Noppen und deckt 44,8 × 35,2 km ab. Seine Nordwestecke liegt bei Rechtswert 340.450 m und Hochwert 4.332.500 m in WGS 84 / UTM 31N (EPSG:32631). Die x-Achse verläuft nach Osten, die y-Achse nach Süden. Norden in der Draufsicht entspricht Gitternord. Im Plan beginnen x und y bei 0, im Browser beginnen Spalte und Reihe bei 1. Der gebaute Umriss reicht von Spalte 4 bis 111 und von Reihe 1 bis 87.
 
 | Größe | Wert | Bedeutung |
 |---|---:|---|
-| Horizontal | 1 : 50.000 | 8 mm pro 400 m |
-| Vertikal | 1 : 10.000 | 3,2 mm pro 32 m, fünffache Überhöhung |
+| Noppenabstand | 8 mm | 400 m in beiden horizontalen Richtungen |
+| Plattenhöhe | 3,2 mm | 160 m über der Wasseroberfläche je zusätzlicher Platte |
 | OSM-Hauptinsel | 568,771 km² | Fläche innerhalb des Außenrings in UTM, einschließlich Salzbecken |
 | Hauptinsel im Modell | 568,160 km² | 3.551 zusammenhängende Landzellen × 0,16 km² |
 | Flächenüberdeckung | 97,3463 % | Schnittfläche geteilt durch Vereinigungsfläche der Hauptinsel vor und nach dem Rastern |
 | Drei Nebeninseln | 13 Noppen | sa Conillera 7, Es Vedrà 3, Tagomago 3 |
 | Messpunkte in den modellierten Landzellen | 756.862 | Oberflächenhöhen nach Filterung |
-| Höchste Relieflage | 16 | Einschließlich der ersten Landplatte, über dem zweilagigen Sockel |
-| Höchstes Bauwerk im Aufbau | Lage 24 | Oberkante der Kirche von Sant Josep, einschließlich Gelände und Sockel |
+| Höchstes Baurelief | Lage 6 | Drei Platten über dem Wasser, entsprechend 480 m |
+| Höchste Stelle mit Bauwerken | Lage 21 | Glockenturm der Kathedrale von Dalt Vila einschließlich Sockel und Untergrund |
 
-**Küste.** [geo.py](geo.py) schließt die OSM-Wege mit `natural=coastline` zu Polygonen. In die Auswahl gelangen die vier Inseln ab 0,5 km² im Ausschnitt. Bei mindestens 50 % Landanteil erhält die Noppe eine Landplatte. Die Entscheidung verwendet die volle Geometrie mit 11.162 Koordinaten im geschlossenen Hauptring. Für die interaktive Linie wird die Geometrie erst anschließend mit 20 m Toleranz vereinfacht. Der gewählte Versatz aus einem 50-m-Suchraster erhält die neun ursprünglichen Standorte und die zusammenhängende Hauptinsel. Eine Noppe an der Nordspitze von sa Conillera schließt nur diagonal an. Kleine Nachbarinseln wie Es Vedranell sind unter der Flächenschwelle. Die Überdeckung beschreibt die Fläche. Sie erlaubt keine Aussage, dass 97 % der einzelnen Küstenabschnitte richtig wiedergegeben wären.
+### Küste
 
-**Relief.** Die Kacheln N38/E001 und N39/E001 enthalten einen Punkt pro Bogensekunde in beiden Achsen. Aus jedem GeoTIFF werden die Pixelzentren gemäß PixelIsPoint übernommen. Der Ozean laut WBM und Punkte außerhalb der OSM-Landpolygone entfallen. Für jede gewählte Landzelle speichern wir Anzahl, Mittel und Maximum in [dsm.json](daten/dsm.json), Höhen auf Dezimeter gerundet. Eine Zelle erhält eine Platte für Land und eine weitere je volle 32 m über null. Negative Mittelwerte bleiben auf der ersten Lage. Für die jeweils höchste Zelle von Ibiza und Es Vedrà ersetzt das Maximum den Mittelwert, um den Gipfel zu erhalten. Die DSM-Spitze bei sa Talaia beträgt 482,3 m, das höchste Zellmittel 446,4 m. Das [Oberflächenmodell](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) erfasst auch Baumkronen und Gebäude. Der Gipfelwert ist daher keine vermessene Geländehöhe. TanDEM-X erfasste den überwiegenden Datenbestand 2011–2015. Die beiden verwendeten Cloud-Optimized GeoTIFFs tragen das Änderungsdatum 9. Mai 2022.
+[geo.py](geo.py) schließt die OSM-Wege mit `natural=coastline` zu Polygonen. Die vier Inseln ab 0,5 km² im Ausschnitt erhalten jeweils eine feste Kennung über einen [Referenzpunkt im Inselinneren](projektion.py). Bei mindestens 50 % Landanteil zählt eine Rasterzelle zum Land. Grundlage ist die volle Geometrie mit 11.162 Koordinaten im geschlossenen Hauptring. Erst für die interaktive [Küstenlinie](daten/kueste.json) werden die Umrisse mit 20 m Toleranz vereinfacht.
 
-**Farben.** Die [OSM-Raster](daten/osm.json) enthalten Landanteile in Promille und überdeckte Flächenanteile nach Thema in ganzen Prozent der Zelle. Die Farbreihenfolge priorisiert Salzbecken ab 15 % in Blaugrau und Siedlung, Handel oder Industrie ab 35 % in Weiß. Wald ab 75 % erscheint dunkelgrün, ab 35 % grün. Felder, Obst- und Weinanbau ab 25 % erscheinen sandfarben. Restflächen bleiben sandfarben, oberhalb 170 m dunkel sandfarben. Die OSM-Erfassung kann Lücken haben. Ein Sandton steht nicht zwangsläufig für einen Strand.
+Die Hauptinsel bleibt über gemeinsame Zellkanten zusammenhängend. Eine Noppe an der Nordspitze von sa Conillera schließt nur diagonal an. Kleine Nachbarinseln wie Es Vedranell liegen unter der Flächenschwelle. Die Überdeckung beschreibt die Fläche. Auch bei über 97 % Übereinstimmung können schmale Landzungen und Buchten im Noppenraster fehlen.
+
+### Relief und Rundung
+
+Die Copernicus-Kacheln N38/E001 und N39/E001 enthalten einen Punkt pro Bogensekunde in beiden Achsen. Aus jedem GeoTIFF übernimmt [geo.py](geo.py) die Messorte gemäß `PixelIsPoint`. Der offene Ozean laut Wasserklassifikation (WBM) und Messorte außerhalb der OSM-Landpolygone entfallen. Die [Höhendaten](daten/dsm.json) enthalten je Landzelle die Anzahl der Messpunkte, den Mittelwert und das Maximum auf Dezimeter gerundet. Das [digitale Oberflächenmodell](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) erfasst auch Baumkronen und Gebäude.
+
+Für das Gelände verwendet [bauen.py](bauen.py) das Zellmittel, bei negativen Werten 0 m. An zwei [Gipfelzellen](daten/gipfel.json) ersetzt eine veröffentlichte Höhe den Mittelwert. Das vermeidet sowohl die Glättung schmaler Spitzen als auch die Übernahme eines einzelnen hohen Messwerts als Geländehöhe.
+
+| Gipfel und Zelle (x, y) | Zellmittel | Zellmaximum | Geländeansicht | Baurelief |
+|---|---:|---:|---:|---:|
+| [sa Talaia](https://www.santjosep.net/de/sehen/besuche/sa-talaia/) (24, 60) | 446,4 m | 482,3 m | 475 m | 480 m |
+| [Es Vedrà](https://caib.es/sites/espaisnaturalsprotegits/ca/reserves_naturals_des_vedra_es_vedranell_i_els_illots_de_ponent/) (8, 72) | 146,3 m | 274,0 m | 382 m | 320 m |
+
+Für Es Vedrà nennt die [Natura-2000-Beschreibung](https://caib.es/sites/xarxanatura/es/es0000078_es_vedra_-_es_vedranell_lic_zepa/) abweichend 388 m. Beide Angaben führen zu zwei Platten über dem Wasser.
+
+Die Oberkante von Lage 3 entspricht 0 m. Wasser, Schriftzug und tiefstes Land liegen bündig. Eine zusätzliche Grundplatte unter dem Land würde die Küste um 160 m anheben. Das Baurelief rundet stattdessen die Höhe über dem Meer auf die nächste ganze Plattenzahl, halbe Stufen aufwärts. Die 3.564 Landzellen verteilen sich vor dem Höhenausgleich für Bauwerke wie folgt.
+
+| Höhe im Geländeraster | Platten über Wasser | Oberkante im Plan | Höhe im Baurelief | Landzellen |
+|---|---:|---:|---:|---:|
+| 0 bis unter 80 m | 0 | Lage 3 | 0 m | 1.364 |
+| 80 bis unter 240 m | 1 | Lage 4 | 160 m | 1.940 |
+| 240 bis unter 400 m | 2 | Lage 5 | 320 m | 257 |
+| 400 bis 475 m | 3 | Lage 6 | 480 m | 3 |
+
+Die absolute Differenz zwischen Geländeraster und Baurelief beträgt im Mittel 40,3 m und höchstens 80 m. Diese Werte beschreiben ausschließlich die Rundung auf Plattenhöhen. Innerhalb einer 400 × 400 m großen Zelle haben beide Darstellungen eine einheitliche Höhe. Für jedes Bauwerk wird der Untergrund bis zur höchsten Zelle seines Grundrisses aufgefüllt. Die Geländeansicht lässt diese Fundamente weg.
+
+### Farben
+
+Die [OSM-Raster](daten/osm.json) enthalten Landanteile in Promille und Flächenanteile nach Thema in ganzen Prozent der Zelle. Die erste passende Regel bestimmt die sichtbare Farbe im Modell.
+
+| Flächennutzung oder Höhe | Farbe |
+|---|---|
+| Salzbecken ab 15 % | Blaugrau |
+| Siedlung, Handel oder Industrie ab 35 % | Weiß |
+| Wald ab 75 % bzw. ab 35 % | Dunkelgrün bzw. Grün |
+| Buschland ab 35 % | Sandgrün |
+| Felder, Obst- oder Weinanbau ab 25 % | Sandfarben |
+| Übrige Zellen mit DSM-Mittel über 170 m | Dunkel sandfarben |
+| Übrige Zellen | Sandfarben |
+
+Die OSM-Erfassung kann Lücken haben. Ein Sandton steht daher auch für Flächen mit unbekannter Nutzung. In der Geländeansicht zeigen die Farben ausschließlich die Höhe.
 
 ## Bauwerke und Standorte
 
-Die [Ortsdatei](daten/orte.json) nennt die geografischen Bezugspunkte, Beschreibungen und Quellen. [positionen.json](daten/positionen.json) enthält ihre Projektionen ins Noppenraster. Die Tabelle gibt den Anker als **nullbasierte Zelle** und die Entfernung vom jeweiligen Bezugspunkt zur Zellenmitte an. Im Browser beginnen die Noppenkoordinaten bei 1. Die Abstände beschreiben die Rasterung, keine Vermessungsgenauigkeit oder Größe der dargestellten Bauwerke.
+Die [Ortsdatei](daten/orte.json) nennt die geografischen Bezugspunkte, Beschreibungen und Quellen. [positionen.json](daten/positionen.json) enthält ihre Projektionen ins Noppenraster. Die Tabelle gibt den Anker als **nullbasierte Zelle** und die Entfernung vom jeweiligen Bezugspunkt zur Zellenmitte an. Im Browser beginnen die Noppenkoordinaten bei 1. Die Abstände beschreiben die Rasterung. Größe und Proportionen der Bauwerke sind gestalterische Entscheidungen.
 
-Die ersten 240 Schritte ergeben die Insel mitsamt den ebenen Fundamenten. Die nächsten 196 Schritte verteilen 620 Platten auf die 19 benannten Bauabschnitte. Jede Zeile lässt sich in der 3D-Ansicht einzeln betrachten. Die Teilezahlen enthalten nur den Aufbau über dem Fundament. Zum Bauen auf der Insel den passenden Abschnitt öffnen und die Platten direkt auf das Relief setzen. Eine losgelöste Darstellung bedeutet nicht, dass die Miniatur ohne Unterlage zusammenhält.
+Die ersten 368 Schritte ergeben die Insel mitsamt den ebenen Fundamenten. In den nächsten 189 Schritten folgen 597 Platten und sieben Steine in 19 Bauabschnitten. Die Teilezahlen der Tabelle enthalten nur den Aufbau über dem Fundament. In der 3D-Ansicht öffnet **Einzeln ansehen** die freigestellte Miniatur. **Bauabschnitt starten** zeigt, wie sie sich auf der Insel aufbauen lässt. Die Miniatur kann für ihren Zusammenhalt die Unterlage brauchen.
 
 | Bauwerk oder Ensemble | Anker x, y | Versatz | Schritte | Teile |
 |---|---:|---:|---:|---:|
-| Dalt Vila · Mauern und Kathedrale | 59, 62 | 215 m | 241–258 | 114 |
-| Necròpolis del Puig des Molins | 58, 62 | 39 m | 259–263 | 27 |
-| Poblat fenici de sa Caleta | 37, 72 | 68 m | 264–266 | 22 |
-| Església de Sant Josep | 28, 57 | 181 m | 267–280 | 80 |
-| Església de Sant Miquel | 61, 20 | 178 m | 281–288 | 24 |
-| Església de Santa Eulària am Puig de Missa | 80, 41 | 134 m | 289–297 | 33 |
-| Poblat de Balàfia | 70, 27 | 144 m | 298–306 | 61 |
-| Torre de ses Portes | 52, 82 | 225 m | 307–315 | 20 |
-| Torre des Savinar | 14, 70 | 65 m | 316–326 | 21 |
-| Torre d’en Rovira | 15, 43 | 154 m | 327–337 | 27 |
-| Torre de Balansat | 60, 12 | 90 m | 338–348 | 23 |
-| Torre de Portinatx | 76, 5 | 44 m | 349–358 | 22 |
-| Torre d’en Valls | 99, 27 | 231 m | 359–368 | 19 |
-| Torre des Carregador | 52, 71 | 105 m | 369–378 | 23 |
-| Far des Moscarter | 81, 4 | 182 m | 379–392 | 34 |
-| Far de Tagomago | 106, 27 | 230 m | 393–403 | 13 |
-| Far de Botafoc | 63, 62 | 245 m | 404–417 | 19 |
-| Far de ses Coves Blanques | 30, 41 | 59 m | 418–427 | 21 |
-| Ou de Colom | 32, 41 | 180 m | 428–436 | 17 |
+| Dalt Vila · Mauern und Kathedrale | 59, 62 | 215 m | 369–386 | 114 |
+| Necròpolis del Puig des Molins | 58, 62 | 39 m | 387–391 | 25 |
+| Poblat fenici de sa Caleta | 37, 72 | 68 m | 392–394 | 23 |
+| Església de Sant Josep | 28, 57 | 181 m | 395–408 | 81 |
+| Església de Sant Miquel | 61, 20 | 178 m | 409–415 | 22 |
+| Església de Santa Eulària am Puig de Missa | 80, 41 | 134 m | 416–424 | 34 |
+| Poblat de Balàfia | 70, 27 | 144 m | 425–433 | 59 |
+| Torre de ses Portes | 52, 82 | 225 m | 434–442 | 20 |
+| Torre des Savinar | 14, 70 | 65 m | 443–453 | 21 |
+| Torre d’en Rovira | 15, 43 | 154 m | 454–464 | 27 |
+| Torre de Balansat | 60, 12 | 90 m | 465–475 | 23 |
+| Torre de Portinatx | 76, 5 | 44 m | 476–485 | 22 |
+| Torre d’en Valls | 99, 27 | 231 m | 486–495 | 19 |
+| Torre des Carregador | 52, 71 | 105 m | 496–505 | 23 |
+| Far des Moscarter | 81, 4 | 182 m | 506–519 | 34 |
+| Far de Tagomago | 106, 27 | 230 m | 520–528 | 10 |
+| Far de Botafoc | 63, 62 | 245 m | 529–540 | 17 |
+| Far de ses Coves Blanques | 30, 41 | 59 m | 541–548 | 17 |
+| Ou de Colom | 32, 41 | 180 m | 549–557 | 13 |
 
 ### Kulturstätten und Kirche
 
@@ -63,51 +107,85 @@ Die [UNESCO-Koordinaten](https://whc.unesco.org/en/list/417/maps/) der drei Kult
 
 ### Türme und Küstenraster
 
-Die sieben freistehenden [Küstenwachtürme](https://mapes.eivissacultural.es/category/torres-costaneres/) erhalten unterschiedliche, an die Landzungen angepasste Grundrisse. Die kleinen Plattformen, Eingänge und Brüstungen sind stilisiert. Der Katalog enthält nur rechteckige Platten und Fliesen. Die drei aktiven Leuchttürme tragen gelbe Laternen, der frühere Far de ses Coves Blanques eine blaugraue. Beim Far des Moscarter läuft ein schwarzes Band um den Turm.
+Die sieben freistehenden [Küstenwachtürme](https://mapes.eivissacultural.es/category/torres-costaneres/) erhalten unterschiedliche, an die Landzungen angepasste Grundrisse. Die kleinen Plattformen, Eingänge und Brüstungen sind stilisiert. Die Formen sind aus rechteckigen Platten und Steinen aufgebaut. Die drei aktiven Leuchttürme tragen gelbe Laternen, der frühere Far de ses Coves Blanques eine blaugraue. Beim Far des Moscarter läuft ein schwarzes Band um den Turm.
 
-Die [Formen](bauwerke.py) wachsen auf der nächstgelegenen Landnoppe. Nur bei d’en Valls, Tagomago und Botafoc hat die ursprüngliche Zelle weniger als 50 % Landanteil. Der Anker rückt auf die angrenzende Landzelle. Die CI prüft die drei Ausnahmen, maximal eine halbe Zelldiagonale Versatz (283 m), Auflage, Kollisionen und die Zuordnung aller Platten zum richtigen Bauabschnitt. Die Landmaske bleibt unverändert.
+Die [Formen](bauwerke.py) wachsen auf der nächstgelegenen Landnoppe. Nur bei d’en Valls, Tagomago und Botafoc hat die ursprüngliche Zelle weniger als 50 % Landanteil. Der Anker rückt auf die angrenzende Landzelle. Die CI prüft die drei Ausnahmen, maximal eine halbe Zelldiagonale Versatz (283 m), Auflage, Kollisionen und die Zuordnung aller Teile zum richtigen Bauabschnitt. Die Landmaske bleibt unverändert.
 
 Bei der Torre de Balansat liegen die im [Registerblatt](https://mapes.eivissacultural.es/wp-content/uploads/2024/03/Torre_Balansat.pdf) genannten Koordinaten etwa 3,3 km landeinwärts bei Sant Miquel. Das Modell verwendet den [OSM-Grundriss](https://www.openstreetmap.org/way/732223171) auf der Klippe, der mit der [Lagebeschreibung der Inselverwaltung](https://en.ibiza.travel/listing/molar-or-balansat-tower/26715101/) und dem [zweiten Koordinatenbeleg](https://commons.wikimedia.org/wiki/Category:Torre_des_Molar) übereinstimmt.
 
 ## Wasserband und Name
 
-Das geografische Raster misst 112 × 88 Noppen. Der gebaute Sockel benötigt davon maximal 108 × 87 Noppen. [kueste.py](kueste.py) nimmt alle Zellen auf, deren Mitte höchstens vier Noppen von der nächsten Landzellenmitte entfernt liegt. Die Abstände werden euklidisch gemessen. In engen Buchten und zwischen den Inseln vereinigen sich die Wasserflächen. Die Landmaske bleibt unverändert.
+[kueste.py](kueste.py) nimmt alle Zellen auf, deren Mitte höchstens vier Noppen von der nächsten Landzellenmitte entfernt liegt. Die Abstände werden euklidisch gemessen. In engen Buchten und zwischen den Inseln vereinigen sich die Wasserflächen. Der Umriss aus Land und Wasser umfasst 4.952 Zellen. Die Tafel im Südwesten ergänzt 130 Zellen, zwei kleine eingeschlossene Lücken weitere vier. So entstehen drei deckungsgleiche Lagen zu je 5.086 Noppen.
 
-Der Umriss umfasst mit Land 4.952 Zellen. Die Tafel im Südwesten ergänzt 130 Zellen, zwei kleine eingeschlossene Lücken weitere vier. So entstehen zwei deckungsgleiche Lagen zu je 5.086 Noppen. In Schicht 3 setzen die Schritte 31 bis 35 den Schriftzug **EIVISSA** aus 33 weißen und 45 dunkelblauen Fliesen. Die Tafel misst 29 × 7 Noppen und belegt ausschließlich Wasser. Die glatten Fliesen haben keine Noppen, daher darf auf ihnen kein weiteres Teil stehen.
+Die beiden unteren Lagen bilden den Sockel. Auf Lage 3 liegen 3.564 Landzellen und 1.522 Wasserzellen. Davon nimmt die Tafel 29 × 7 Noppen ein. Die Schritte 239 bis 243 setzen den katalanischen Schriftzug **EIVISSA** aus 32 weißen und 46 dunkelblauen Fliesen. Die glatten Fliesen haben keine Noppen, daher darf auf ihnen kein weiteres Teil stehen.
 
 ## Konstruktion und Kontrollen
 
-Aus dem [Juister Bauplan](https://github.com/uwarring82/juist-skyline/blob/9a4cb840a389f5b3b75b27d027a20f4d448fc126/quelle/plan.json) stammen die [Platten](daten/katalog.json) und [Fliesen](daten/fliesen.json). Im Modell sind 75 Plattensorten und sieben Fliesensorten verbaut. Der kompakte Plan listet je Teil Elementnummer, x, y, Breite, Tiefe und Oberkante in Plattenhöhen.
+Der [Bauplan](modell/plan.json) umfasst **3.113 Teile in 91 Sorten und 557 Schritten**. Er führt je Teil Elementnummer, x, y, Breite, Tiefe und Oberkante in Plattenhöhen auf. Ein Stein belegt drei Lagen. Die [Teileauswahl](daten/katalog.json) und [Fliesen](daten/fliesen.json) bauen auf dem [Juister Bauplan](https://github.com/uwarring82/juist-skyline/blob/9a4cb840a389f5b3b75b27d027a20f4d448fc126/quelle/plan.json) auf. Verbaut sind 3.028 Platten in 82 Sorten, sieben Steine in zwei Sorten und 78 Fliesen in sieben Sorten.
 
-1. [sockel.py](sockel.py) verlegt zuerst große dunkelblaue Rechtecke. Bei getrennten Gruppen erzwingt die obere Lage überbrückende Platten. Dieser Referenzentwurf bestimmt die unveränderte Belegung des Reliefs. Der [optimierte Sockel](VERBUND.md) besteht aus 235 und 239 Platten. Die obere Lage überbrückt alle 1.788 Fugenabschnitte der unteren. Für das Relief vergleicht [belegung.py](belegung.py) acht Laufrichtungen und unterschiedliche Gewichtungen des Fugenversatzes.
-2. [steg.py](steg.py) untersucht schmale Streifen in beiden Richtungen. Verdeckte sandfarbene Innenzellen können angrenzende Farben annehmen. Die dynamische Programmierung gewichtet eine zusätzliche Platte mit acht Punkten und eine durchlaufende Fuge mit drei. Sie akzeptiert nur Verbesserungen ohne Mehrteile. Alle sichtbaren Deckfarben und die Geländeform bleiben erhalten. Verdeckte Deckflächen können an seitlichen Stufenkanten farbig sichtbar sein.
-3. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/6d8023e7720e15cb17177bdba93f0fef836c86c6) sucht unter den 4.219 Platten nach lückenlosen, zusammenlegbaren Rechtecken. Derzeit gibt es im Katalog innerhalb der einzelnen Bauabschnitte keinen weiteren direkten Ersatz. Die 78 Fliesen sind von dieser Suche ausgenommen. LDraw und Bestellliste enthalten alle 4.297 Teile. Pro Lage werden räumlich sortierte Gruppen mit höchstens 16 Teilen gesetzt. Die Schritte bleiben ein digitaler Entwurf. Die ersten Platten müssen lose auf einer festen, passenden Unterlage ausgerichtet werden.
-4. Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt alle **38 grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Die erste fehlt in Schritt 44. Ein zweiter Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge.
+| Schritte | Bauabschnitt | Teile |
+|---|---|---:|
+| 1–238 | Grundplatten und verbindende Deckplatten im Wechsel | 474 |
+| 239–243 | Fliesenschriftzug | 78 |
+| 244–298 | Wasser und erste Landplatten auf Meereshöhe | 872 |
+| 299–368 | Höhenstufen und Ausgleich für die Bauwerke | 1.085 |
+| 369–557 | Bauwerke und Ensembles | 604 |
 
-| Vergleich bei identischer Oberfläche | Vor Streifensuche | Mit Streifensuche |
-|---|---:|---:|
-| Teile einschließlich Fliesen | 4.850 | 4.297 |
-| Überbrückte Fugenabschnitte | 8.652 | 8.927 |
-| Übereinanderliegende Fugenabschnitte | 3.057 | 2.582 |
+Pro Schritt kommen höchstens 16 Teile hinzu. Lege die ersten Grundplatten auf einer ebenen, festen Unterlage aus. Nach jeweils höchstens sechs neuen losen Grundplatten folgt ein Schritt zum Verbinden. Bei den Bauwerken können drei gleichfarbige, deckungsgleiche Platten durch einen passenden Stein ersetzt werden. Die Schichten anderer Teile bleiben dabei erhalten.
 
-Gezählt werden Kanten der Länge einer Noppe zwischen zwei verschiedenen unteren Teilen, sofern beide angrenzenden Noppen auch in der nächsten Lage belegt sind. Die Anzahl ist ein geometrisches Indiz. Ein globales Optimum und die mechanische Festigkeit sind offen. 1.240 Einzelplatten 1 × 1 bleiben im Entwurf. Vor einer tatsächlichen Bestellung insbesondere schmale Türme, Steifigkeit der Grundfläche, Teilung für den Transport und die Verfügbarkeit des historischen Teilekatalogs prüfen.
+Der 1×-Aufbau verwendet den gespeicherten [Sockelplan](daten/sockel.json) und [Reliefplan](daten/reliefplan.json). Er prüft ihre Belegung gegen das Raster. Die [Dokumentation zum Verbund](VERBUND.md) beschreibt die Optimierung, den Vergleich von Fugen, Teilebedarf und Kosten sowie die Grenzen des Biegemodells. Die [Preis- und Massendaten](daten/kosten.json) sind eine Momentaufnahme. Vor einer Bestellung sind Verfügbarkeit, Stückzahlen und die Übereinstimmung mit dem tatsächlichen Warenkorb zu prüfen.
+
+Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt beide **grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Sie fehlen in den Schritten 341 und 344. Ein weiterer Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/d2cce7979455be92cc698fb4b0c79d7282f5e848) prüft den Teilebedarf und die Verbindungen. Ein Probebau zur Kontrolle von Klemmkraft, Steifigkeit und Transportfähigkeit steht aus.
 
 ## 3D-Ansicht
 
-Die auf `main` veröffentlichte [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/) enthält Modell und Downloads direkt in der HTML-Datei. [ansicht_test.py](ansicht_test.py) prüft in Chromium die Darstellung mit und ohne WebGL, die Auswahl einer Fliese, die Materiallisten und die exportierten Dateien. Nach erfolgreichen Tests auf `main` veröffentlicht GitHub Actions die geprüfte Ausgabe. Die [Versionsdatei](https://open-brick-atlas.github.io/ibiza-skyline/version.txt) nennt den zugehörigen Commit.
+Die [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) enthält Modell, LDraw und Bestellliste in einer HTML-Datei und läuft auch offline. Ziehen dreht die Insel. Mit zwei Fingern oder mit Strg bzw. ⌘ und dem Mausrad lässt sich zoomen. Mit gedrückter Umschalttaste verschiebt Ziehen die Ansicht. Der Kompass stellt die Draufsicht mit Norden oben her.
+
+- **Gelände** blendet Bauwerke und Fundamente aus und zeigt die Höhe jeder Landzelle vor der Rundung auf ganze Platten. Die Ansicht startet mit dem Höhenfaktor des gewählten Modells. Bei 2,5× oder 5× schaltet **1× real** zum Vergleich auf reale Proportionen. Die Höhenangaben, das Modell und die Downloads bleiben gleich. Die beiden Gipfel sind direkt anwählbar.
+- **Küstenlinie** zeigt im Modell die vereinfachten OSM-Umrisse in der Draufsicht. Im Geländemodus läuft dieselbe Linie beim Drehen und Zoomen mit.
+- **Bauschritte und Teile** zeigt die neuen Teile in Farbe und die früheren grau. Die Materialliste führt zur Einbauposition, auch bei Steinen über drei Lagen.
+- **Verbindungen prüfen** zeigt für den Sockel die Fugen und 29 kritische Kontakte. Im Gesamtmodell gibt es 573 kritische Kontakte. An 556 davon hängt ein einzelnes Teil, an elf eine Gruppe aus zwei Teilen und an sechs eine Gruppe aus drei Teilen. Ein Filter grenzt die Auswahl ein. Die Detailansicht legt den Kontakt frei und nennt beide Bauschritte. Die Zahlen beziehen sich auf zwei getrennte Prüfungen des Sockels und des vollständigen Modells.
+- **Quellen** zeigt die geschätzte Katalogmasse und den Referenzpreis ohne Versand und Service. Hier stehen auch die Downloads, Bildlinks, Quellen und Lizenzen.
+
+[ansicht_test.py](ansicht_test.py) prüft in Chromium mit und ohne WebGL unter anderem Maßstab, Küstenprojektion, Gipfel, Einzelansichten, Bauschritte, Materiallisten, Kontakte und Downloads. Nach erfolgreichen Tests auf `main` veröffentlicht GitHub Actions die geprüfte Ausgabe. Die [Versionsdatei](https://open-brick-atlas.github.io/ibiza-skyline/version.txt) nennt den zugehörigen Commit. Für diesen Stand sind die Berichte zu [Sockel](https://open-brick-atlas.github.io/ibiza-skyline/stabilitaet.json), [Gesamtmodell](https://open-brick-atlas.github.io/ibiza-skyline/gesamt.json) und [Kosten](https://open-brick-atlas.github.io/ibiza-skyline/kosten.json) als JSON verfügbar.
 
 ## Reproduktion
 
-Vom Repository-Stamm aus zuerst das [Toolset bereitstellen](../README.md#selbst-erzeugen). Die normale CI benötigt keine GIS-Pakete und verwendet die eingecheckten Raster. Für die Browserprüfung kann man optional Playwright installieren.
+Vom Repository-Stamm aus zuerst das [Toolset bereitstellen](../README.md#selbst-erzeugen). Der Modellaufbau nutzt die eingecheckten Raster und braucht keine GIS-Pakete. Der Ausgabeordner muss neu sein. Die archivierte [16-Teile-Skizze](../skizze/SKIZZE.md) hat eigene Dateien unter `skizze/`.
 
 ```sh
-python3 insel/bauen.py ausgabe/insel
-python3 -m pip install playwright==1.62.0
-python3 -m playwright install --only-shell chromium
-python3 insel/ansicht_test.py ausgabe/insel/Ibiza-Skyline.html
+python3 insel/bauen.py ausgabe/insel --variante 1x
+python3 insel/varianten.py ausgabe/website
+bash insel/pruefen.sh ausgabe/website
 ```
 
-Für den Neuaufbau der Geodaten die fünf Originaldateien aus [quellen.json](daten/quellen.json) unter den angegebenen Dateinamen in `privat/geo/` legen. Der datierte Geofabrik-Auszug kann aus dem Downloadfenster fallen. Der Konverter prüft die SHA-256-Werte und überschreibt die abgeleiteten Raster. Für neue Datenstände zuerst einen eigenen Branch verwenden.
+[varianten.py](varianten.py) erzeugt für `1x`, `2-5x` und `5x` je einen Ordner unter `modell/` und unter `bauhilfe/`. Die Höhe einer Landzelle mit dem Wert `h` in Dezimetern ist `(h + 5*s) // (10*s)` Platten über dem Wasser, mit `s` = 160, 64 oder 32 m je Platte. Die Längenmaßstäbe für die Höhe betragen somit 1 ∶ 50.000, 1 ∶ 20.000 und 1 ∶ 10.000. Die Bauwerke bleiben vergrößerte Symbole. Nur 1× greift auf den gespeicherten Reliefplan zurück. Die anderen Varianten berechnen ihre Platten mit der Streifensuche.
+
+[pruefen.sh](pruefen.sh) erzeugt für jedes Modell die Berichte `stabilitaet.json`, `bis3.json`, `gesamt.json` und `kosten.json`. Für die Biegeprüfung ist das Toolset mit der Option `[mechanik]` erforderlich. Die bisherigen Links im Stamm des Webauftritts zeigen auf die 1×-Dateien.
+
+Die CI ergänzt beim Aufbau die Option `--revision "$GITHUB_SHA"`, damit die GitHub-Quellenlinks im HTML auf den geprüften Commit zeigen. Für einen lokalen Aufbau aus einem unveränderten Checkout erfüllt `--revision "$(git rev-parse HEAD)"` denselben Zweck.
+
+Die Browserprüfung arbeitet mit der erzeugten HTML-Datei und den Modelldateien im selben Verzeichnis.
+
+```sh
+python3 -m pip install playwright==1.62.0
+python3 -m playwright install --only-shell chromium
+python3 insel/auswahl_test.py ausgabe/website
+python3 insel/ansicht_test.py ausgabe/website/modell/*/index.html
+```
+
+### Standorte und GIS-Raster
+
+[projektion.py](projektion.py) rechnet die 19 Ortskoordinaten unabhängig von den GIS-Rohdaten ins Modellraster um. Mit `--check` vergleicht es die Projektion mit der gespeicherten Datei. Ohne diese Option aktualisiert es [positionen.json](daten/positionen.json).
+
+```sh
+python3 -m pip install pyproj==3.8.0
+python3 insel/projektion.py --check
+```
+
+Um alle Raster neu zu erzeugen, die vier Copernicus-Dateien aus [quellen.json](daten/quellen.json) unter ihren angegebenen Namen in `privat/geo/` legen. Der Standardlauf liest die Küsten- und Landnutzungspolygone aus dem versionierten [OSM-Auszug](daten/eivissa-261228.wkb.xz). Das XZ-Archiv enthält die ausgewählten Geometrien als WKB in UTM 31N. So lässt sich das Raster auch nach Ablauf der Bereitstellung des datierten Geofabrik-Auszugs neu berechnen.
+
+[geo.py](geo.py) prüft die SHA-256-Werte der Eingaben und überschreibt `kueste.json`, `osm.json`, `dsm.json` und `positionen.json`. Für die Reproduktionsprüfung mit einem sauberen Arbeitsverzeichnis beginnen.
 
 ```sh
 python3 -m pip install -r insel/geo-requirements.txt
@@ -115,16 +193,25 @@ python3 insel/geo.py privat/geo
 git diff --exit-code -- insel/daten
 ```
 
-Die beiden Bilder sind in Blender 4.3 aus den tatsächlichen Teilen mit nominalen Außenmaßen und sichtbaren Noppen gerendert. Innenrohre und Prägungen entfallen. Die kleineren JPEGs im Repository sind für die Vorschau komprimiert.
+Für den optionalen Vergleich mit dem ursprünglichen Geofabrik-Auszug zusätzlich `islas-baleares-261228.osm.pbf` in `privat/geo/` legen. Die beiden Optionen sind alternativ.
+
+- `python3 insel/geo.py privat/geo --pbf` berechnet die Raster direkt aus der PBF-Datei und den vier GeoTIFFs.
+- `python3 insel/geo.py privat/geo --archivieren` erstellt ausschließlich das WKB-Archiv aus der PBF-Datei. Die GeoTIFFs werden dabei nicht benötigt.
+
+### Renderbilder
+
+[render.py](render.py) erzeugt die Ansichten in Blender aus den tatsächlichen Teilen mit nominalen Außenmaßen und sichtbaren Noppen. Innenrohre und Prägungen entfallen. Die kleineren JPEGs im Repository sind für die Vorschau komprimiert.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Eivissa-Relief.png
-blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Eivissa-Dalt-Vila.png --breite 1800 --samples 48 --winkel 30 --azimut -28 --fokus 13 --ausschnitt 57 60 22
+blender -b --factory-startup --python-exit-code 1 -P insel/render.py -- ausgabe/insel/ansicht.json Eivissa-Dalt-Vila.png --breite 1800 --samples 48 --winkel 30 --azimut -28 --fokus 12 --ausschnitt 57 60 22
 ```
 
 ## Rechte und Herkunft
 
-- OSM-Küste, Flächenthemen und OSM-Standorte © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Bearbeitete OSM-Daten unter [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), einschließlich der extrahierten Raster und Umrisse. [Geofabrik Balearen](https://download.geofabrik.de/europe/spain/islas-baleares/), Replikationszeit 28.12.2026 um 21:21:02 UTC. Einzelne Ortsangaben über Mapcarta, weitere Standorte nach Ports de Balears, UNESCO und dem Denkmalregister des Consell d’Eivissa.
+[LICENSES.md](../LICENSES.md) ordnet die Programme, Entwurfsbeiträge, Geodaten und Katalogangaben ihren Quellen und Lizenzen zu.
+
+- OSM-Küste, Flächenthemen und OSM-Standorte © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Bearbeitete OSM-Daten unter [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), einschließlich der extrahierten Raster und Umrisse. [Geofabrik Balearen](https://download.geofabrik.de/europe/spain/islas-baleares.html), Replikationszeit 28.12.2026 um 21:21:02 UTC. Einzelne Ortsangaben über Mapcarta, weitere Standorte nach Ports de Balears, UNESCO und dem Denkmalregister des Consell d’Eivissa.
 - [Copernicus GLO-30 Public](https://copernicus-dem-30m.s3.amazonaws.com/readme.html), DEM und Wasserklassifikation, bearbeitet. [Nutzungsbedingungen](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
 - Programmcode [MIT](../LICENSE). Eigene Texte, Bilder und gestalterische Beiträge [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die LDraw-Teilebibliothek wird separat benötigt, um die LDR-Datei in einem CAD-Programm zu öffnen.
 

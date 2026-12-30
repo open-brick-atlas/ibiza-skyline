@@ -2,24 +2,37 @@
 
 import hashlib
 import json
-import sys
+import lzma
 from pathlib import Path
 
 import numpy as np
 import osmium as osm
-import pyproj
+import projektion
 import shapely as s
 import tifffile
+from projektion import INSELN, B, M, T, X, Y, utm
 
 HIER = Path(__file__).resolve().parent
 DATEN = HIER / "daten"
-M, B, T = 400, 112, 88
-X, Y = 340450, 4332500  # NW-Ecke in UTM 31N
-utm = pyproj.Transformer.from_crs(4326, 32631, always_xy=True).transform
+PBF = "islas-baleares-261228.osm.pbf"
+ARCHIV = "eivissa-261228.wkb.xz"
+
+
+def zuordnen(polygone):
+    """Jede Insel muss genau einen bekannten Referenzpunkt enthalten."""
+    ergebnis = []
+    for name, (x, y) in INSELN.items():
+        treffer = [p for p in polygone if s.contains_xy(p, X + (x + 0.5) * M, Y - (y + 0.5) * M)]
+        if len(treffer) != 1 or treffer[0] in ergebnis:
+            raise ValueError(f"Inselidentität prüfen: {name}")
+        ergebnis.extend(treffer)
+    if len(ergebnis) != len(polygone):
+        raise ValueError("Unbekannte Insel")
+    return ergebnis
 
 
 def lade(ordner, datei):
-    quelle = json.loads((DATEN / "quellen.json").read_text())[datei]
+    quelle = json.loads((DATEN / "quellen.json").read_text(encoding="utf-8"))[datei]
     pfad = ordner / datei
     if hashlib.sha256(pfad.read_bytes()).hexdigest() != quelle["sha256"]:
         raise ValueError(f"Prüfsumme der Quelldatei {datei} stimmt nicht")
@@ -51,12 +64,12 @@ def kuesten(pfad):
         p.is_valid and s.box(X, Y - T * M, X + B * M, Y).contains(p) for p in auswahl
     ):
         raise ValueError("Küstengeometrien oder Ausschnitt prüfen")
-    return auswahl
+    return zuordnen(auswahl)
 
 
 def nutzung(pfad):
     """Thematische OSM-Flächen. Mit Multipolygonen und Innenringen."""
-    polys = {k: [] for k in ("wald", "ort", "salz", "feld")}
+    polys = {k: [] for k in ("wald", "ort", "salz", "feld", "busch")}
     geo = osm.geom.WKBFactory()
     for a in (
         osm.FileProcessor(str(pfad))
@@ -68,6 +81,8 @@ def nutzung(pfad):
         l = a.tags.get("landuse")
         if l == "salt_pond":
             k = "salz"
+        elif n == "scrub":
+            k = "busch"
         elif n == "wood" or l == "forest":
             k = "wald"
         elif l in ("residential", "industrial", "retail", "commercial"):
@@ -136,12 +151,39 @@ def hoehen(ordner, land):
 
 
 def speichere(name, daten):
-    (DATEN / name).write_text(json.dumps(daten, ensure_ascii=False, separators=(",", ":")) + "\n")
+    (DATEN / name).write_text(
+        json.dumps(daten, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
 
 
-def berechne(ordner):
-    pbf = lade(ordner, "islas-baleares-261228.osm.pbf")
-    umrisse = kuesten(pbf)
+def osm_auszug(ordner):
+    """Nur die ausgewerteten Geometrien in UTM 31N, keine Kontodaten oder Metadaten."""
+    pbf = lade(ordner, PBF)
+    return {"kueste": kuesten(pbf), **nutzung(pbf)}
+
+
+def archivieren(ordner):
+    objekte = osm_auszug(ordner)
+    # Reproduzierbares Standard-WKB mit einem deterministischen Kopf pro Themengruppe.
+    with lzma.open(DATEN / ARCHIV, "wb") as out:
+        for name, gs in objekte.items():
+            wkb = s.to_wkb(s.GeometryCollection(gs), byte_order=1)
+            out.write(f"{name} {len(wkb)}\n".encode("ascii"))
+            out.write(wkb)
+
+
+def archiv():
+    objekte = {}
+    with lzma.open(lade(DATEN, ARCHIV), "rb") as f:
+        while zeile := f.readline():
+            name, n = zeile.decode("ascii").split()
+            objekte[name] = list(s.from_wkb(f.read(int(n))).geoms)
+    return objekte
+
+
+def berechne(ordner, original=False):
+    objekte = osm_auszug(ordner) if original else archiv()
+    umrisse = zuordnen(objekte.pop("kueste"))
     land = s.MultiPolygon(umrisse)
     s.prepare(land)
     z = gitter()
@@ -157,7 +199,7 @@ def berechne(ordner):
     anzahl, mittel, hoch = hoehen(ordner, land)
     if not np.all(anzahl[maske] > 0):
         raise ValueError("Landzelle ohne Höhenmessungen")
-    themen = {k: anteile(gs, z) for k, gs in nutzung(pbf).items()}
+    themen = {k: anteile(gs, z) for k, gs in objekte.items()}
     print("Themen", [(k, int((a > 0.3).sum())) for k, a in themen.items()])
 
     # Werte je Noppe, Prozent der Gesamtzellfläche. Küstenanteil auch für Meerzellen sichern.
@@ -173,6 +215,7 @@ def berechne(ordner):
     iou = verein.intersection(umrisse[0]).area / verein.union(umrisse[0]).area
     meta = {
         "crs": "EPSG:32631",
+        "inseln": list(INSELN),
         "west": X,
         "nord": Y,
         "meter": M,
@@ -199,13 +242,23 @@ def berechne(ordner):
         "dsm.json",
         {"mittel_dm": bild(mittel * 10), "maximum_dm": bild(hoch * 10), "anzahl": bild(anzahl)},
     )
-    orte = json.loads((DATEN / "orte.json").read_text())
-    pos = {}
-    for ort in orte:
-        x, y = utm(ort["lon"], ort["lat"])
-        pos[ort["id"]] = [round((x - X) / M, 4), round((Y - y) / M, 4)]
-    speichere("positionen.json", pos)
+    speichere("positionen.json", projektion.berechne())
 
 
 if __name__ == "__main__":
-    berechne(Path(sys.argv[1]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ordner", type=Path)
+    gruppe = parser.add_mutually_exclusive_group()
+    gruppe.add_argument("--pbf", action="store_true", help="Direkt aus dem Originalauszug")
+    gruppe.add_argument(
+        "--archivieren",
+        action="store_true",
+        help="Nur das lokale WKB-Archiv aus dem Original erzeugen",
+    )
+    args = parser.parse_args()
+    if args.archivieren:
+        archivieren(args.ordner)
+    else:
+        berechne(args.ordner, args.pbf)

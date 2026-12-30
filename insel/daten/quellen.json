@@ -17,6 +17,13 @@
   },
   "islas-baleares-261228.osm.pbf": {
     "url": "https://download.geofabrik.de/europe/spain/islas-baleares/islas-baleares-261228.osm.pbf",
-    "sha256": "3a2c1a3e5ed06acefeff7f8f8b4afa223f0fb0509ae1747d7c12ad153be7e13a"
+    "sha256": "3a2c1a3e5ed06acefeff7f8f8b4afa223f0fb0509ae1747d7c12ad153be7e13a",
+    "auszug": "eivissa-261228.wkb.xz"
+  },
+  "eivissa-261228.wkb.xz": {
+    "sha256": "9d3f0b4beded457825873778d8b24edbad2af657f13a034e5bfbd44aac74082f",
+    "quelle": "islas-baleares-261228.osm.pbf",
+    "crs": "EPSG:32631",
+    "lizenz": "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright"
   }
 }
