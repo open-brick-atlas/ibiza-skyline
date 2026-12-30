@@ -267,7 +267,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
     Open Brick Atlas
   </div>
   <nav class="seitenmenue" aria-label="Ansicht wechseln">
-    <a href="__BASIS__#__SLUG__">Höhenvergleich</a>
+    <a href="__BASIS__">Übersicht</a>
     <a href="__BASIS__modell/__SLUG__/" aria-current="page">3D-Modell</a>
     <a href="__BASIS__bauhilfe/__SLUG__/">Bauhilfe</a>
   </nav>
@@ -276,10 +276,10 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 <noscript><p>Die interaktive Ansicht braucht JavaScript. <a href="__BASIS__bilder/__SLUG__-insel.jpg">Insel ansehen</a> · <a href="ibiza.ldr">LDraw herunterladen</a> · <a href="pick-a-brick.csv">Teileliste</a></p></noscript>
 <main>
   <section class="intro">
-    <p class="eyebrow">Ibiza · __FAKTOR__ Höhenmaßstab</p>
+    <p class="eyebrow">Ibiza · Illes Balears</p>
     <h1>Eivissa</h1>
     <p id="facts"></p>
-    <nav class="faktorwahl" aria-label="Bauhöhe wählen">__WAHL__</nav>
+    <div class="faktorwahl">__WAHL__</div>
     <p class="study-warning">__STUFE__ m je Platte · <a id="weakest" href="__BASIS__bauhilfe/__SLUG__/"></a></p>
   </section>
   <section id="explore" aria-labelledby="heading">
@@ -349,10 +349,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
     <div id="terrainInfo" hidden title="Die Höhen sind Schätzwerte je Rasterzelle. Die Bauhöhe ist auf ganze Platten gerundet.">
       <div class="row">
         <strong id="ratio" aria-live="polite"></strong>
-        <div id="modeToggle" role="group" aria-label="Höhenmaßstab">
-          <button id="trueScale" aria-pressed="true">1× real</button>
-          <button id="strongScale" aria-pressed="false">__FAKTOR__ Höhe</button>
-        </div>
+        
       </div>
       <p id="terrainNote"></p>
       <div class="row">
@@ -411,7 +408,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
   <p>Das <a href="https://whc.unesco.org/en/list/417/maps/" target="_blank" rel="noopener">UNESCO-Welterbe von Ibiza</a> umfasst vier Teilgebiete. Für die drei Kulturstätten Dalt Vila mit Stadtmauer, die Nekropole Puig des Molins und die phönizische Siedlung sa Caleta gibt es eigene Bauabschnitte. Das Meeresgebiet zwischen Ibiza und Formentera liegt nur teilweise im Ausschnitt und hat kein eigenes Bauwerk. Die Salzbecken an Land liegen in der Pufferzone.</p>
   <p>Der Regler schneidet das gesamte Modell in horizontalen Schichten. Die Bauschritte folgen dem Bauplan. Auf Sockel und Relief folgen die einzelnen Bauwerke. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
   <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht. Auf Touchscreens schaltet der Doppelpfeil zwischen Drehen und Scrollen um.</p>
-  <p><a href="__BASIS__bilder/__SLUG__-insel.jpg" target="_blank" rel="noopener">Insel · __FAKTOR__</a> · <a href="__BASIS__bilder/__SLUG__-detail.jpg" target="_blank" rel="noopener">Südwesten</a> · <a href="__BASIS__#__SLUG__">Höhen vergleichen</a></p>
+  <p><a href="__BASIS__bilder/__SLUG__-insel.jpg" target="_blank" rel="noopener">Insel · __FAKTOR__</a> · <a href="__BASIS__bilder/__SLUG__-detail.jpg" target="_blank" rel="noopener">Südwesten</a> · <a href="__BASIS__">Zur Übersicht</a></p>
   <p id="downloads"><a id="ldr" download="eivissa-__SLUG__.ldr">LDraw-Modell</a><a id="csv" download="eivissa-__SLUG__-teile.csv">Bedarf als CSV</a></p>
   <p>Die Teileliste gehört zum Entwurf mit Höhenfaktor __FAKTOR__. Bestand und Lieferbarkeit vor einem Einkauf prüfen.</p>
   <hr><p class="small">Herkunft und Nutzung</p>
@@ -429,7 +426,6 @@ const M = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 $('weakest').textContent='Bis zu '+M.gesamt.max_abtrennbar+' Teile an einer Noppe';
 $('weakest').href+='#risiko';
-$('modeToggle').hidden=M.faktor===1;
 const {breite:W, tiefe:D, teile:parts, orte:places} = M;
 for(const id of ['csv','ldr']){
   $(id).href=URL.createObjectURL(new Blob([M[id]],{type:id==='csv'?'text/csv':'text/plain'}));
@@ -1202,7 +1198,7 @@ $('forward').onclick=()=>assemble(+step.value+1);
 // auf allen Achsen M.meter. Meereshöhe ist Null und enthält keinen Sockel.
 const peak=Math.max(...M.relief.map(p=>p[4]));
 const landScope={bounds:M.relief.map(([x,y,,,m])=>
-  [x+.5-W/2,y+.5-D/2,0,.5,.5,Math.abs(m/M.meter*5)+.4])};
+  [x+.5-W/2,y+.5-D/2,0,.5,.5,Math.abs(m/M.meter)+.4])};
 const ramp=['#287065','#739660','#c0be82','#b98557','#fff1d2'];
 $('heightColors').style.background='linear-gradient(to right,'+ramp.join(',')+')';
 $('peakHeight').textContent=count(peak)+' m';
@@ -1237,15 +1233,10 @@ function markHeight(cell){
     ' m · '+inBricks+(inBricks===1?' Platte':' Platten')+' über Wasser';
   $('detail').hidden=false;schedule();
 }
-function terrainScale(n){
-  factor=n;
-  $('ratio').textContent=n===1?'1 ∶ 50.000 auf allen Achsen':count(n)+'-fache Überhöhung';
-  $('terrainNote').textContent=n===1?
-    'Pro Zelle 400 × 400 m. Die Höhen stammen aus dem Oberflächenmodell und den beiden Gipfelangaben. Die Rundung auf ganze Platten entfällt.':
-    'Das Gelände zeigt die Überhöhung des gewählten Bauplans vor der Rundung auf Platten. Eine Zelle entspricht 400 × 400 m.';
-  $('trueScale').setAttribute('aria-pressed',String(n===1));
-  $('strongScale').setAttribute('aria-pressed',String(n===M.faktor));
-  if(probe&&view.zoom>1.5){motion=null;view.z=probe[4]*factor/M.meter/2}
+function terrainScale(){
+  factor=1;
+  $('ratio').textContent='1 ∶ 50.000 auf allen Achsen';
+  $('terrainNote').textContent='Jede Zelle steht für 400 × 400 m. Die angezeigten Geländehöhen sind noch nicht auf ganze Platten gerundet.';
   schedule();
 }
 function setTerrain(active){
@@ -1258,14 +1249,12 @@ function setTerrain(active){
   $('marks').hidden=active;$('shade').setAttribute('visibility',active?'hidden':'visible');
   $('guide').textContent=active?
     'Wähle einen Ort für die vergrößerte Ansicht seines Bauwerks im Modell.':modelGuide;
-  if(active)terrainScale(M.faktor);
+  if(active)terrainScale();
   else slice(levels.length);
   motion=null;view={...start(),...(active?{e:37}:{})};schedule();
 }
 const modelGuide=$('guide').textContent;
 $('terrain').onclick=()=>setTerrain(!terrain);
-$('trueScale').onclick=()=>terrainScale(1);
-$('strongScale').onclick=()=>terrainScale(M.faktor);
 
 // Ein flaches Feld pro Rasterzelle, kein künstlicher Sockel. Zeichnen und
 // Treffertest verwenden dieselben Flächen in derselben Tiefenreihenfolge.

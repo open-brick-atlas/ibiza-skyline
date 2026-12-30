@@ -16,7 +16,7 @@ DATEN = HIER / "daten"
 if (HIER.parents[1] / "skyline-toolset" / "skyline").is_dir():
     sys.path.append(str(HIER.parents[1] / "skyline-toolset"))
 import skyline
-from skyline import baufolge, bestand, entwurf, kosten, stabilitaet, verbund
+from skyline import massstab, baufolge, bestand, entwurf, kosten, stabilitaet, verbund
 
 CREDIT = (
     "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright · "
@@ -70,9 +70,9 @@ ZELLEN = [(x, y) for y in range(T) for x in range(B)]
 BASIS = 2
 MEER = BASIS + 1
 # LDraw: 20 LDU Noppenabstand, 8 LDU je Plattenhöhe.
-STUFE = META["meter"] * 8 // 20
+STUFE = massstab.plattenstufe(META["meter"])
 # Feste Slugs für die stabilen URLs. In der Höhe mit ganzen Metern rechnen.
-STUFEN = {"1x": STUFE, "2-5x": STUFE * 2 // 5, "5x": STUFE // 5}
+STUFEN = {"1x": STUFE}
 PAGES = "https://open-brick-atlas.github.io/ibiza-skyline/"
 
 
@@ -123,7 +123,7 @@ def relief(stufe=STUFE):
     """Die erste Landplatte liegt bündig mit dem Wasser. Halbe Stufen aufrunden."""
     if stufe not in STUFEN.values():
         raise ValueError("Unbekannte Plattenhöhe")
-    return {p: 1 + (h + 5 * stufe) // (10 * stufe) for p, h in hoehen_dm().items()}
+    return {p: 1 + massstab.lagen_ueber_meer(h, META["meter"]) for p, h in hoehen_dm().items()}
 
 
 def unterbau(boden):
@@ -467,6 +467,7 @@ def kompakt(obj):
 
 def export(plan):
     """Der kompakte Plan braucht keine wiederholten Listen der Standardnoppen."""
+    massstab.pruefe(plan)
     gesamt = bestand.summen(bestand.bedarf(plan))
     stufe = plan["massstab"]["meter_pro_platte"]
     skala = "1:50000"
@@ -502,10 +503,7 @@ def ansicht(modell, slug, revision=None, *, web=False):
     if modell["stufe"] != stufe:
         raise ValueError("Modell und URL haben unterschiedliche Höhenmaßstäbe")
     basis = "../../" if web else PAGES
-    wahl = []
-    for key, wert in STUFEN.items():
-        aktiv = ' aria-current="page"' if key == slug else ""
-        wahl.append(f'<a href="{basis}modell/{key}/"{aktiv}>{faktor_text(wert)}</a>')
+    wahl = '<span class="massinfo">1× · 1 ∶ 50.000</span>'
     html = (HIER / "ansicht.html").read_text(encoding="utf-8")
     if revision:
         repo = "https://github.com/open-brick-atlas/ibiza-skyline"
@@ -513,7 +511,7 @@ def ansicht(modell, slug, revision=None, *, web=False):
             html = html.replace(f"{repo}/{link}/main/", f"{repo}/{link}/{revision}/")
     for marker, wert in {
         "__BASIS__": basis, "__SLUG__": slug, "__FAKTOR__": faktor_text(stufe),
-        "__WAHL__": "".join(wahl), "__STUFE__": str(stufe),
+        "__WAHL__": wahl, "__STUFE__": str(stufe),
     }.items():
         if marker not in html:
             raise ValueError(f"Platzhalter fehlt: {marker}")

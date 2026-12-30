@@ -35,7 +35,7 @@ def bauwerke(p, seiten):
     assert p.locator("#layers").is_hidden() and p.locator("#backToMap").is_visible()
     p.click("#top")
     p.click("#out")
-    p.wait_for_function("projection.u===1 && view.zoom<1")
+    p.wait_for_function("!request && projection.u===1 && view.zoom<1")
     # Ein leerer Bildpunkt mit ausgeblendeter Sockelplatte darf kein Teil liefern.
     assert p.evaluate("""() => {
         for(const [x,y,z,w,d] of parts){
@@ -104,10 +104,8 @@ def gelaende(p, stufe):
     assert p.locator("#layers").is_hidden()
     assert p.locator("#heading").inner_text() == "Orte entdecken"
     assert p.evaluate("factor") == 160 / stufe
-    if stufe < 160:
-        assert p.locator("#strongScale").get_attribute("aria-pressed") == "true"
-        p.click("#trueScale")
-    assert p.locator("#trueScale").get_attribute("aria-pressed") == "true"
+    assert stufe == 160
+    assert "50.000" in p.inner_text("#ratio")
     assert p.evaluate("M.meter == 400 && M.meer == 3 && factor == 1")
     assert p.evaluate("""() => {
         const footprint = new Set();
@@ -135,11 +133,6 @@ def gelaende(p, stufe):
             return Math.hypot(a-q.x,b-q.y)<.001;
         }));
     }""")
-    if stufe < 160:
-        p.click("#strongScale")
-        assert p.evaluate("factor === M.faktor && coast")
-        p.click("#trueScale")
-        assert p.evaluate("factor === 1 && coast")
     for name in ("sa Talaia", "Es Vedrà"):
         p.locator("#peaks button").filter(has_text=name).click()
         p.wait_for_function("!$('probe').hidden && !motion")
@@ -257,8 +250,7 @@ def teste(browser, pfad, mobil):
     assert p.locator("#coastline").is_hidden()
     stufe = plan["massstab"]["meter_pro_platte"]
     assert p.evaluate("M.stufe") == stufe
-    assert p.locator(".faktorwahl a").count() == 3
-    assert p.inner_text('.faktorwahl [aria-current]') == f"{160 / stufe:g}×".replace(".", ",")
+    assert p.inner_text(".massinfo") == "1× · 1 ∶ 50.000"
     gelaende(p, stufe)
     bauwerke(p, seiten)
     p.locator("#places button").filter(has_text="Moscarter").click()

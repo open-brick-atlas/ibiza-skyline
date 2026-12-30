@@ -1,26 +1,28 @@
 # Eivissa · Wie hält das Modell zusammen?
 
-[Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/d2cce7979455be92cc698fb4b0c79d7282f5e848)
+[Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/10bf923bfba0f1caafb5c3788b31eb5302546de5)
 
-## Vergleich der drei aktuellen Baupläne
+## Aktueller Bauplan mit Höhenfaktor 1×
 
-Die [Prüfung](pruefen.sh) kontrolliert Auflage, Zusammenhalt und die folgenden Obergrenzen je Plan. Die Werte zeigen jeweils die Zahl deckungsgleicher Fugenabschnitte, die Zahl kritischer Einzelkontakte und die größte abtrennbare Gruppe in Teilen.
+Die [Prüfung](pruefen.sh) verlangt für 400 m je Noppe genau 160 m je Platte. Sie kontrolliert volle Auflage und Zusammenhalt über den Sockel, den Übergang zum Gelände und das gesamte Modell. Die folgenden Werte sind zugleich die Obergrenzen der CI.
 
-| Höhenfaktor | Lagen 1 und 2 | Lagen 1 bis 3 | Alle Lagen |
+| Geprüfter Bereich | Deckungsgleiche Fugenabschnitte | Kritische Einzelkontakte | Größte abtrennbare Gruppe |
 |---|---:|---:|---:|
-| 1× | 0 / 29 / 1 | 340 / 205 / 1 | [1.127 / 573 / 3](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/gesamt.json) |
-| 2,5× | 0 / 29 / 1 | 239 / 199 / 2 | [2.206 / 865 / 4](https://open-brick-atlas.github.io/ibiza-skyline/modell/2-5x/gesamt.json) |
-| 5× | 0 / 29 / 1 | 196 / 138 / 2 | [2.957 / 987 / 9](https://open-brick-atlas.github.io/ibiza-skyline/modell/5x/gesamt.json) |
+| [Sockel, Lagen 1 und 2](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/stabilitaet.json) | 0 | 29 | 1 Teil |
+| [Sockel und Meeresspiegel, Lagen 1 bis 3](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/bis3.json) | 340 | 205 | 1 Teil |
+| [Vollständiges Modell, Lagen 1 bis 21](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/gesamt.json) | 1.127 | 573 | 3 Teile |
 
-Der Sockel ist bei allen drei Modellen identisch. Bei 2,5× und 5× sitzt die größte abtrennbare Gruppe an Es Vedrà. Die Bauhilfe markiert das Teil über dem Einzelkontakt in Schritt 398. Die Prüfung beschreibt den Noppenverbund. Für eine Aussage über die Belastbarkeit ist ein Probebau erforderlich. Die Grenzwerte sichern den jeweiligen Entwurfsstand gegen Verschlechterungen.
+Die [Bauhilfe](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/1x/#risiko) markiert eine der Stellen, an denen drei Teile an einer Noppe hängen. Für eine Aussage über die reale Belastbarkeit ist ein Probebau erforderlich.
 
-Die folgenden Abschnitte dokumentieren die Optimierung der 1×-Referenz. Der ältere 5×-Entwurf bei `18a7e87` hatte einen anderen Aufbau.
+### Frühere Höhenstudie
+
+Im [Vergleich beim Stand 2e28aeb](https://github.com/open-brick-atlas/ibiza-skyline/blob/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/VERBUND.md) trug der gleiche Sockel auch zwei höher gebaute Reliefs. Bei 2,5× konnten am Felsen Es Vedrà vier Teile an einer einzelnen Noppe hängen, bei 5× bis zu neun. Die damalige Bauhilfe markierte die Stelle in Schritt 398. Die älteren Schrittangaben gelten nur für jene Baupläne. Der noch frühere 5×-Entwurf bei `18a7e87` hatte einen anderen Aufbau.
 
 ## Was sich am gesamten Modell ändert
 
 Der [Review zum Stand 18a7e87](https://github.com/open-brick-atlas/ibiza-skyline/issues/1) fand bis zu acht Teile, die nur an einer Noppe hingen. Die Prüfung umfasst jetzt jede Lage bis zur höchsten Oberkante. Alle 3.113 Teile sind verbunden. Jede Unterseite oberhalb der ersten Lage hat auf jeder Zelle eine Auflage. Eine durchgehende Platte oder ein Stein zählt jeweils als ein Teil. Im Inneren eines Steins gibt es keine Noppenverbindung.
 
-| Größe | [Bisher, 5× Höhe](https://github.com/open-brick-atlas/ibiza-skyline/tree/18a7e87) | 1× Höhe mit Streifensuche | 1× Höhe mit Suche je ganzer Lage |
+| Größe | [Stand 18a7e87, 5× Höhe](https://github.com/open-brick-atlas/ibiza-skyline/tree/18a7e87) | 1× Höhe mit Streifensuche | 1× Höhe mit Suche je ganzer Lage |
 |---|---:|---:|---:|
 | Teile | 4.297 | 3.371 | 3.113 |
 | Sorten | 82 | 83 | 91 |
@@ -35,7 +37,7 @@ Der [Review zum Stand 18a7e87](https://github.com/open-brick-atlas/ibiza-skyline
 
 Der erste Vergleich enthält den Wechsel zum [maßstäblichen Relief](README.md#relief-und-rundung), den neuen Wasserspiegel, andere Türme und eine feinere Baufolge. Nur die beiden rechten Spalten isolieren den Einfluss der Plattenwahl bei gleicher Geometrie. Sie spart 258 Teile und 16,14 €, benötigt aber acht zusätzliche Sorten. Die längere Schrittfolge entsteht vor allem dadurch, dass die Anleitung kleine Gruppen von Sockelplatten sofort miteinander verbindet.
 
-Das [Kostenprofil](daten/kosten.json) enthält Katalogmassen je Form in mg und Referenzpreise je Element in Eurocent vom 29.12.2026. Für alle drei Spalten gelten dieselben Annahmen. Die Preise enthalten weder Versand noch Service und garantieren keine Lieferbarkeit. Die Massen vernachlässigen Farb- und Produktionsunterschiede. Bei einem exakten Bestand des alten Modells fehlen rechnerisch 433 Teile in 43 Sorten, 1.617 Teile in 34 Sorten bleiben übrig. Die zwei grünen Platten 1 × 8 (346028) gehören in die Schritte 341 und 344.
+Das [Kostenprofil](daten/kosten.json) enthält Katalogmassen je Form in mg und Referenzpreise je Element in Eurocent vom 29.12.2026. Für alle drei Spalten gelten dieselben Annahmen. Die Preise enthalten weder Versand noch Service und garantieren keine Lieferbarkeit. Die Massen vernachlässigen Farb- und Produktionsunterschiede. Bei einem exakten Bestand des Modells von `18a7e87` fehlen rechnerisch 433 Teile in 43 Sorten, 1.617 Teile in 34 Sorten bleiben übrig. Die zwei grünen Platten 1 × 8 (346028) gehören in die Schritte 341 und 344.
 
 ### Welche Teile hängen noch an einer Noppe?
 
@@ -72,13 +74,13 @@ Beide Varianten tragen im folgenden Vergleich denselben neuen Aufbau ab Lage 3. 
 
 Ein Abschnitt entspricht einer Noppenbreite zwischen zwei verschiedenen Platten. Eine Gegenplatte muss auf beiden Seiten der Fuge greifen. Rechtwinklige Kreuzungen sind zulässig. Da sich beim Umlegen auch die gesamte Fugenlänge ändert, sind Zähler und Nenner getrennt angegeben. Eine vollständige Überbrückung gilt hier für die beiden Sockellagen. Oberhalb von Lage 3 nimmt die bedeckte Fläche mit der Höhe ab.
 
-Die [Kontaktanalyse](https://github.com/open-brick-atlas/skyline-toolset/blob/d2cce7979455be92cc698fb4b0c79d7282f5e848/skyline/stabilitaet.py) verbindet Platten über tatsächlich belegte Noppen benachbarter Lagen. Die [Grafik](vergleich.py) prüft den Verbund unabhängig durch einzelnes Entfernen der Kontakte ohne parallele Verbindung. Beide Verfahren finden genau 29 kritische Noppen. Jede davon hält eine einzelne 1 × 1-Platte am Rand. Die 29 Stellen lassen sich in der zugehörigen 3D-Ansicht unter **Verbindungen prüfen → Sockel** mit Spalte, Reihe und beiden Bauschritten aufrufen.
+Die [Kontaktanalyse](https://github.com/open-brick-atlas/skyline-toolset/blob/10bf923bfba0f1caafb5c3788b31eb5302546de5/skyline/stabilitaet.py) verbindet Platten über tatsächlich belegte Noppen benachbarter Lagen. Die [Grafik](vergleich.py) prüft den Verbund unabhängig durch einzelnes Entfernen der Kontakte ohne parallele Verbindung. Beide Verfahren finden genau 29 kritische Noppen. Jede davon hält eine einzelne 1 × 1-Platte am Rand. Die 29 Stellen lassen sich in der zugehörigen 3D-Ansicht unter **Verbindungen prüfen → Sockel** mit Spalte, Reihe und beiden Bauschritten aufrufen.
 
 **Warum ein Rest bleibt.** An 17 Küstenspitzen hat eine Zelle nur eine direkte Nachbarzelle. Würden in beiden Lagen längere Rechtecke diese Spitze bedecken, müssten beide einreihig in Richtung der Nachbarzelle laufen. Zu den seitlichen Zellen neben dieser Nachbarzelle entstünden zwangsläufig deckungsgleiche Fugen. Für vollständigen Fugenversatz braucht jede dieser Spitzen also eine 1 × 1-Platte. Das sind mindestens 17 kritische Kontakte im isolierten Sockel. Für die weiteren zwölf ist keine solche Notwendigkeit nachgewiesen.
 
 ## Biegung unter zwei Modelllasten
 
-Das [lineare Federmodell](https://github.com/open-brick-atlas/skyline-toolset/blob/d2cce7979455be92cc698fb4b0c79d7282f5e848/skyline/biegung.py) lässt jede starre Platte senkrecht ausweichen und um zwei Achsen kippen. Kontakte wirken als vertikale Federn und Drehfedern. Zwei gleich große entgegengesetzte Momente sind über die beiden äußeren Fünftel der Breite bzw. Tiefe verteilt. Die Referenzplatte entfernt starre Bewegungen. Die Rechenkontrolle erfasst auch das Gleichgewicht an der Referenzplatte und die Reziprozität der beiden Kreuzantworten.
+Das [lineare Federmodell](https://github.com/open-brick-atlas/skyline-toolset/blob/10bf923bfba0f1caafb5c3788b31eb5302546de5/skyline/biegung.py) lässt jede starre Platte senkrecht ausweichen und um zwei Achsen kippen. Kontakte wirken als vertikale Federn und Drehfedern. Zwei gleich große entgegengesetzte Momente sind über die beiden äußeren Fünftel der Breite bzw. Tiefe verteilt. Die Referenzplatte entfernt starre Bewegungen. Die Rechenkontrolle erfasst auch das Gleichgewicht an der Referenzplatte und die Reziprozität der beiden Kreuzantworten.
 
 Die Tabelle gibt die dimensionslose Nachgiebigkeit der beiden Sockellagen an. Kleinere Werte bedeuten bei derselben Modelllast weniger Verformung. Mit Noppenabstand a, vertikaler Steifigkeit k und Drehsteifigkeit kᵣ ist β = kᵣ/(k a²). Die drei Werte sind Annahmen für einen Empfindlichkeitstest.
 
@@ -105,6 +107,7 @@ export PYTHONPATH=../skyline-toolset
 python3 -m pip install "../skyline-toolset[mechanik]" numpy==2.3.5 scipy==1.17.0
 python3 insel/bauen.py --referenz ausgabe/alt
 python3 insel/bauen.py ausgabe/neu
+python3 -m skyline massstab --plan ausgabe/neu/plan.json
 python3 -m skyline stabilitaet --plan ausgabe/alt/plan.json --biegung --json ausgabe/alt.json
 python3 -m skyline stabilitaet --plan ausgabe/neu/plan.json --biegung --json ausgabe/neu.json --zusammenhaengend --max-fugen 0 --max-engstellen 29
 python3 -m skyline stabilitaet --plan ausgabe/neu/plan.json --gesamt --volle-auflage --zusammenhaengend --max-engstellen 573 --max-abtrennbar 3 --json ausgabe/gesamt.json

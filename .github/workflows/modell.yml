@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: open-brick-atlas/skyline-toolset
-          ref: d2cce7979455be92cc698fb4b0c79d7282f5e848
+          ref: 10bf923bfba0f1caafb5c3788b31eb5302546de5
           path: .ci/skyline-toolset
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
@@ -29,7 +29,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/.ci/skyline-toolset
         run: python3 skizze/pruefen.py
-      - name: Inselrelief, Noppenverbund und zugehörige Bestellliste prüfen
+      - name: Maßstab, Inselrelief, Noppenverbund und Bestellliste prüfen
         env:
           PYTHONPATH: ${{ github.workspace }}/.ci/skyline-toolset
         run: |
@@ -39,13 +39,17 @@ jobs:
           python3 insel/varianten.py _site --revision "$GITHUB_SHA"
           bash insel/pruefen.sh _site
           python3 insel/bauen.py ausgabe/insel --revision "$GITHUB_SHA"
+          for datei in plan.json pick-a-brick.csv ibiza.ldr; do
+            cmp "ausgabe/insel/$datei" "_site/modell/1x/$datei"
+            cmp "_site/$datei" "_site/modell/1x/$datei"
+          done
       - name: Ansicht, alle Bauschritte und beide Downloads im Browser testen
         if: matrix.python == '3.12'
         run: |
           python3 -m pip install playwright==1.62.0
           python3 -m playwright install --only-shell chromium
           python3 insel/auswahl_test.py _site
-          python3 insel/ansicht_test.py _site/modell/*/index.html
+          python3 insel/ansicht_test.py _site/modell/1x/index.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.python == '3.12'
         with:

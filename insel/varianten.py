@@ -1,9 +1,9 @@
-"""Die öffentlichen Bauvarianten aus einem gemeinsamen Küsten- und Höhenraster erzeugen."""
+"""Öffentliche 1×-Fassung aus Küste und Geländehöhen erzeugen."""
 
 import argparse
 import re
 from pathlib import Path
-from shutil import copyfile, copytree
+from shutil import copyfile
 
 import bauen as b
 from bauhilfe import html_erstellen, seiten
@@ -52,7 +52,9 @@ def erzeugen(ziel, revision=None):
         lagen, orte = b.gestalte(stufe)
         plan = b.baue(lagen, stufe=stufe)
         modell = b.vorschau(plan, orte)
-        info = {"slug": slug, **kennzahlen(plan, modell)}
+        info = {"slug": slug, **kennzahlen(plan, modell),
+                "csv": sorted(k for k in b.export(plan) if k.endswith(".csv")),
+                "sockel": modell["sockel"]["unten"]["ueberbrueckt"]}
         varianten.append(info)
         ordner = ziel / "modell" / slug
         for name, inhalt in b.export(plan).items():
@@ -72,7 +74,20 @@ def erzeugen(ziel, revision=None):
     schreiben(ziel / "varianten.json", daten)
     if revision:
         schreiben(ziel / "version.txt", revision + "\n")
-    copytree(b.HIER / "bilder", ziel / "bilder")
+    (ziel / "bilder").mkdir()
+    for bild in (b.HIER / "bilder").glob("1x-*.jpg"):
+        copyfile(bild, ziel / "bilder" / bild.name)
+    # Früher verteilte Bauhilfen nicht stillschweigend einem anderen Plan zuordnen.
+    for alt in ("2-5x", "5x"):
+        for art in ("modell", "bauhilfe"):
+            schreiben(ziel / art / alt / "index.html",
+                      '<!doctype html><html lang="de"><meta charset="utf-8">'
+                      '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                      '<title>Archiv · Open Brick Atlas</title><main style="font:18px/1.6 system-ui;max-width:38em;margin:8% auto;padding:1em">'
+                      '<h1>Früherer Entwurf</h1><p>Diese Bauhöhe ist archiviert. '
+                      'Teilelisten und Bauschritte lassen sich nicht mit dem aktuellen Modell kombinieren.</p>'
+                      '<a href="../../">Zum Modell mit Höhenfaktor 1×</a> · '
+                      '<a href="https://github.com/open-brick-atlas/ibiza-skyline/tree/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b">Früherer Projektstand</a></main></html>')
     for datei in ("ibiza.jpg", "dalt-vila.jpg"):
         copyfile(b.HIER / datei, ziel / datei)
     for datei in ("LICENSE", "LICENSES.md"):
