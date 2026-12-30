@@ -1,38 +1,40 @@
 # Eivissa · Ibiza
 
-**[Die drei Bauhöhen vergleichen](https://open-brick-atlas.github.io/ibiza-skyline/)**
+**[Eivissa entdecken](https://open-brick-atlas.github.io/ibiza-skyline/)** · [3D-Modell](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) · [Bauhilfe](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/1x/) · [Teileliste](insel/modell/pick-a-brick.csv)
 
-*Explore Ibiza at 1:50,000 in plan view. Select 1×, 2.5× or 5× terrain height for a different build, parts list and stability report. All 19 landmarks are enlarged for recognition.*
+*Explore Ibiza at 1:50,000 on all three axes. The coastline and terrain share one scale. All 19 landmarks are enlarged for recognition.*
 
-[Open Brick Atlas](https://github.com/open-brick-atlas) · [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset) · [Juist](https://github.com/uwarring82/juist-skyline)
+[Open Brick Atlas](https://github.com/open-brick-atlas) · [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset) · [Juist](https://github.com/uwarring82/juist-skyline) · [Metro Vancouver](https://github.com/open-brick-atlas/vancouver-skyline)
 
-[![Eivissa mit einem dunkelblauen Küstensaum, dem weißen Fliesenschriftzug im Südwesten und dem Leuchtturm im Norden](insel/ibiza.jpg)](https://open-brick-atlas.github.io/ibiza-skyline/)
+[![Eivissa mit dunkelblauem Küstensaum und weißem Schriftzug im Südwesten](insel/bilder/1x-insel.jpg)](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/)
 
 Die ganze Hauptinsel mit ihren Buchten, dem gerasterten Relief und den Salinen im Süden. 19 vergrößerte Bauwerke und Ensembles dienen der Orientierung. Vor der Küste liegen sa Conillera, Es Vedrà und Tagomago.
 
 Der dunkelblaue Sockel folgt den vier Inseln mit einem vier Noppen breiten Saum. Im Südwesten trägt er den katalanischen Namen **EIVISSA** als Mosaik aus 78 glatten Fliesen.
 
-## Drei Baupläne für dieselbe Insel
+## Der Bauplan im Maßstab 1 ∶ 50.000
 
-Der gemeinsame Umriss misst **108 × 87 Noppen** (86,4 × 69,6 cm). Mit dem Höhenfaktor ändern sich das gebaute Relief, die Fundamente und der Teilebedarf. Für alle drei Varianten gelten dieselben geografischen Bezugspunkte und dasselbe Wasserband.
+Die Insel misst mit Wassersaum **108 × 87 Noppen** (86,4 × 69,6 cm). Küste und Gelände haben denselben Maßstab. Bei Höhenfaktor 1× entspricht eine 8 mm breite Noppe 400 m, eine 3,2 mm hohe Platte 160 m. So ragt sa Talaia drei Platten und Es Vedrà zwei Platten über das Wasser.
 
-| 3D-Modell | Höhe je Platte | sa Talaia / Es Vedrà in Platten | Teile | Bauhilfe | Masse | Warenwert | [Einzelkontakte](insel/VERBUND.md) / max. abtrennbar |
-|---|---:|---:|---:|---|---:|---:|---:|
-| [1×](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) | 160 m | 3 / 2 | 3.113 | [557 Schritte](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/1x/) | 2,89 kg | 410,92 € | 573 / 3 |
-| [2,5×](https://open-brick-atlas.github.io/ibiza-skyline/modell/2-5x/) | 64 m | 7 / 6 | 3.846 | [603 Schritte](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/2-5x/) | 3,58 kg | 509,87 € | 865 / 4 |
-| [5×](https://open-brick-atlas.github.io/ibiza-skyline/modell/5x/) | 32 m | 15 / 12 | 4.671 | [660 Schritte](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/5x/) | 4,61 kg | 642,70 € | 987 / 9 |
+| Bauplan | Umfang |
+|---|---:|
+| [Teile und Sorten](insel/modell/pick-a-brick.csv) | 3.113 Teile in 91 Sorten |
+| [Bauhilfe](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/1x/) | 557 Schritte auf 394 Seiten |
+| Geschätzte Masse | 2,89 kg |
+| Geschätzter Warenwert | 410,92 € |
+| [Kritische Einzelkontakte](insel/VERBUND.md) | 573, jeweils höchstens 3 Teile |
 
-Im **3D-Modell** enthält „Modell & Quellen“ die zur gewählten Höhe passenden Downloads. Die **Bauhilfe** bündelt aufeinanderfolgende Schritte auf 394, 440 bzw. 496 Seiten. Die Schrittfolge bleibt erhalten. Der Vergleich öffnet zunächst 1× neben 2,5×.
+Die [Katalogdaten](insel/daten/kosten.json) vom 29.12.2026 enthalten Massen je Form von BrickLink und Preise von LEGO Pick a Brick Deutschland ohne Versand und Service. Verfügbarkeit und Liefermengen sind offen.
 
-[Katalogdaten](insel/daten/kosten.json) vom 29.12.2026 mit Massen je Form von BrickLink und Preisen von LEGO Pick a Brick Deutschland, ohne Versand und Service. Verfügbarkeit und Liefermengen sind offen. Bei 1× wurde die Plattenwahl zusätzlich lagenweise optimiert. Die Differenzen im Materialbedarf enthalten auch diesen Effekt.
+Eine einzelne Noppe ist kritisch, wenn ihr Ausfall Teile vom übrigen Modell trennt. Der Sockel überbrückt alle 1.788 unteren Fugenabschnitte. Im Gesamtmodell halten sechs einzelne Noppen jeweils eine Gruppe von drei Teilen. Die [Bauhilfe](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/1x/#risiko) zeigt eine dieser Stellen.
 
-Eine einzelne Noppe ist kritisch, wenn ihr Ausfall Teile vom übrigen Modell trennt. Der gemeinsame Sockel überbrückt alle 1.788 unteren Fugenabschnitte. Der erhöhte Felsen [Es Vedrà bei 5×](https://open-brick-atlas.github.io/ibiza-skyline/bauhilfe/5x/#schritt-398) trägt an seiner schwächsten Stelle neun Teile auf einem Einzelkontakt.
+[Bauplan als JSON](insel/modell/plan.json) · [LDraw](insel/modell/ibiza.ldr) · [Teile als CSV](insel/modell/pick-a-brick.csv) · [Geodaten und Prüfungen](insel/README.md)
 
-[Referenzplan 1×](insel/modell/plan.json) · [LDraw 1×](insel/modell/ibiza.ldr) · [Teile 1×](insel/modell/pick-a-brick.csv) · [Geodaten und Prüfungen](insel/README.md)
+**Frühere Baupläne.** Die Studie zu den Höhenfaktoren 1×, 2,5× und 5× ist im [Projektstand 2e28aeb](https://github.com/open-brick-atlas/ibiza-skyline/tree/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b) erhalten. Wer bereits mit einem überhöhten Modell begonnen hat, benötigt die zugehörigen Teilelisten und Bauschritte dieses Stands. Die bisherigen Links der überhöhten Modelle führen zu einem Archivhinweis.
 
 ## Vom Gelände zum einzelnen Bauwerk
 
-Nach Sockel, Schriftzug und Relief folgen bei 1× ab Schritt 369 die [19 Bauabschnitte](insel/README.md#bauwerke-und-standorte). Öffne einen Ort und wähle **Einzeln ansehen**, um die Miniatur zu drehen. Mit **Bauabschnitt starten** springst du zu ihrer ersten Lage auf der Insel.
+Nach Sockel, Schriftzug und Relief folgen ab Schritt 369 die [19 Bauabschnitte](insel/README.md#bauwerke-und-standorte). Öffne einen Ort und wähle **Einzeln ansehen**, um die Miniatur zu drehen. Mit **Bauabschnitt starten** springst du zu ihrer ersten Lage auf der Insel.
 
 - **Dalt Vila** wächst in 18 Schritten von den Bastionen über die weißen Häuser bis zum Glockenturm der Kathedrale. Direkt westlich liegen die Grabschächte des **Puig des Molins**. In **sa Caleta** bleiben die Grundrisse der phönizischen Siedlung offen.
 - **Sant Josep** zeigt drei dunkle Bögen, die gelbe Sonnenuhr und den weißen Glockengiebel. Im Inselinneren führt eine schmale Gasse zwischen den Bauernhäusern und Türmen von **Balàfia** hindurch.
@@ -40,28 +42,28 @@ Nach Sockel, Schriftzug und Relief folgen bei 1× ab Schritt 369 die [19 Bauabsc
 
 ## Die Insel erkunden
 
-Der [Höhenvergleich](https://open-brick-atlas.github.io/ibiza-skyline/) lässt sich ohne Anmeldung direkt im Browser öffnen. Auf dem Smartphone kannst du die Insel mit einem Finger drehen und mit zwei Fingern zoomen oder verschieben.
+Von der [Übersicht](https://open-brick-atlas.github.io/ibiza-skyline/) erreichst du das 3D-Modell, die Bauhilfe und die Dateien ohne Anmeldung. Auf dem Smartphone kannst du die Insel mit einem Finger drehen und mit zwei Fingern zoomen oder verschieben.
 
-Die öffentliche Seite folgt dem Stand auf `main`. Für eine Vorschau eines anderen Branches wähle den zugehörigen Workflow-Lauf. Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml) enthält nach einem erfolgreichen Lauf die eigenständige 1×-Datei `Ibiza-Skyline.html` und alle drei Modelle unter `_site/modell/`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
+Die öffentliche Seite folgt dem Stand auf `main`. Für eine Vorschau eines anderen Branches wähle den zugehörigen Workflow-Lauf. Das [CI-Artefakt Ibiza-Skyline](https://github.com/open-brick-atlas/ibiza-skyline/actions/workflows/modell.yml) enthält nach einem erfolgreichen Lauf die eigenständige 1×-Datei `Ibiza-Skyline.html` und die geprüfte Website unter `_site/`. Zum Herunterladen über GitHub Actions ist eine Anmeldung erforderlich. Die entpackte HTML-Datei läuft offline.
 
-- **Gelände** blendet die Miniaturen aus. Tippe auf die Insel, um die Höhe der Rasterzelle mit der Bauhöhe zu vergleichen. In den beiden überhöhten Modellen stellt **1× real** das ungerundete Gelände vorübergehend mit gleichem Maßstab auf allen Achsen dar.
+- **Gelände** blendet die Miniaturen aus. Tippe auf die Insel, um die Höhe der Rasterzelle mit der Bauhöhe zu vergleichen. Die Proportionen des Geländes bleiben beim Wechsel zwischen Modell und Geländeansicht erhalten, abgesehen von der Rundung und dem Höhenausgleich unter den Bauwerken.
 - **Küstenlinie** legt den vereinfachten OSM-Umriss über die Draufsicht. Heranzoomen zeigt, welche Buchten auf dem Raster erhalten bleiben.
 - **Orte entdecken** zeigt die Lage, Merkmale und Bauschritte der einzelnen Orte.
 - **Bauschritte und Teile** zeigt bis zu 16 neue Teile pro Schritt in Farbe. Die Liste nennt Elementnummern und Einbaupositionen. Ein Klick springt zum gewählten Teil.
 - **Verbindungen prüfen** zeigt Sockel und Gesamtmodell getrennt. Wähle die Mindestgröße der abtrennbaren Gruppe und springe zu den zugehörigen Schritten.
-- **Modell & Quellen** bietet LDraw-Modell, CSV, zwei Vergleichsbilder und die Quellen zu den Bauwerken.
+- **Modell & Quellen** bietet LDraw-Modell, CSV, die Ansichten der ganzen Insel und des Südwestens und die Quellen zu den Bauwerken.
 
 ![Die Kathedrale mit rotem Dach, Bastionen und weiße Häuser von Dalt Vila an der Küste](insel/dalt-vila.jpg)
 
 ## Was der Maßstab leistet
 
-Im Referenzmodell 1× haben Küstenlinie und Relief den Maßstab **1 ∶ 50.000**. Ein Noppenabstand von 8 mm steht für 400 m, eine Plattenhöhe von 3,2 mm für 160 m. Das tiefste Land liegt auf derselben Höhe wie der Wassersaum. So entsteht am Strand keine künstliche Stufe.
+Das tiefste Land liegt auf derselben Höhe wie der Wassersaum. So entsteht am Strand keine künstliche Stufe.
 
-Die [Geländeansicht](insel/README.md#relief-und-rundung) verwendet die Höhen der 400-m-Zellen vor der Rundung. Bei 1× hat das Baurelief vier Stufen bei 0, 160, 320 und 480 m. Die Rundung verändert die Höhe einer Landzelle um höchstens 80 m. Die beiden [Gipfel](insel/daten/gipfel.json) sa Talaia (475 m) und Es Vedrà (382 m) liegen damit bei drei und zwei Platten über dem Wasser. Die Fundamente der vergrößerten Bauwerke gleichen das Gelände unter den Gebäuden zusätzlich aus.
+Die [Geländeansicht](insel/README.md#relief-und-rundung) verwendet die Höhen der 400-m-Zellen vor der Rundung. Das Baurelief hat vier Stufen bei 0, 160, 320 und 480 m. Die Rundung verändert die Höhe einer Landzelle um höchstens 80 m. Die beiden [Gipfel](insel/daten/gipfel.json) sa Talaia (475 m) und Es Vedrà (382 m) liegen damit bei drei und zwei Platten über dem Wasser. Die Fundamente der vergrößerten Bauwerke gleichen das Gelände unter den Gebäuden zusätzlich aus.
 
 Die Hauptinsel belegt 3.551 Noppen. Ihr Raster und das Küstenpolygon erreichen eine Schnittfläche von 97,35 % ihrer Vereinigungsfläche. Schmale Landzungen, kleine Buchten und winzige Inseln gehen teils verloren. Die Bauwerke zeigen ausgewählte Merkmale an den zugehörigen Standorten und haben eigene Proportionen.
 
-**Stand des Entwurfs.** Die Geometrie, der gemeinsame Noppenverbund und der rechnerische Bedarf sind geprüft. Der Probebau und der Abgleich der Elementnummern mit einem tatsächlich verfügbaren Warenkorb stehen aus. Einige Randstücke hängen an einer einzigen Noppe. Auf einer ebenen, festen Unterlage bauen und beim Transport flächig unterstützen.
+**Stand des Entwurfs.** Die Geometrie, der Noppenverbund und der rechnerische Bedarf sind geprüft. Der Probebau und der Abgleich der Elementnummern mit einem tatsächlich verfügbaren Warenkorb stehen aus. Einige Randstücke hängen an einer einzigen Noppe. Auf einer ebenen, festen Unterlage bauen und beim Transport flächig unterstützen.
 
 ## Selbst erzeugen
 
@@ -70,12 +72,13 @@ Vom Projektstamm mit Python 3.12 oder 3.13 ausführen. Die zweite Zeile stellt d
 ```sh
 git clone https://github.com/open-brick-atlas/skyline-toolset.git ../skyline-toolset
 git -C ../skyline-toolset checkout --detach "$(awk '/^ +ref:/ {print $2; exit}' .github/workflows/modell.yml)"
+python3 -m pip install "../skyline-toolset[mechanik]"
 python3 -m unittest discover -s insel -v
 python3 insel/varianten.py ausgabe/website
 bash insel/pruefen.sh ausgabe/website
 ```
 
-Für das Biegemodell in der Prüfung vorher `python3 -m pip install "../skyline-toolset[mechanik]"` ausführen. Der Zielordner muss neu sein. Die Geodaten sind auf das Noppenraster verdichtet und liegen im Repository. Für diesen Schritt sind keine weiteren Downloads nötig. Die ältere [16-Teile-Skizze](skizze/SKIZZE.md) bleibt als kleiner Testfall unter `skizze/` erhalten. Die eingecheckten Dateien in `insel/modell/` gehören zur 1×-Referenz. Alle Modelle lassen sich auch einzeln mit `python3 insel/bauen.py ausgabe/insel --variante 5x` erzeugen. Zulässig sind `1x`, `2-5x` und `5x`.
+Der Zielordner muss neu sein. Die Geodaten sind auf das Noppenraster verdichtet und liegen im Repository. Nach Installation des Toolsets mitsamt den Abhängigkeiten für das Biegemodell lässt sich die Insel offline erzeugen. `python3 insel/bauen.py ausgabe/insel` erstellt die eigenständige 3D-Datei und die dazugehörigen Downloads. Die [16-Teile-Skizze](skizze/SKIZZE.md) bleibt als kleiner Testfall unter `skizze/` erhalten.
 
 ## Quellen und Nutzung
 

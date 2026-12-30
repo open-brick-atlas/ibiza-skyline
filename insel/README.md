@@ -1,10 +1,10 @@
 # Eivissa vom Küstenpolygon bis zur Platte
 
-[Projektübersicht](../README.md) · [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Stabilität und Optimierung](VERBUND.md)
+[Projektübersicht](../README.md) · [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Stabilität und Optimierung](VERBUND.md)
 
-Im [Höhenvergleich](https://open-brick-atlas.github.io/ibiza-skyline/) gibt es drei eigenständige Baupläne mit identischem Küstenraster und Sockel. **Die nachfolgenden Tabellen, Schritte und Grenzwerte beziehen sich auf die Referenz 1×**, soweit keine andere Variante angegeben ist. Die Werte für alle drei stehen im [Prüfbericht](VERBUND.md) und in [varianten.json](https://open-brick-atlas.github.io/ibiza-skyline/varianten.json).
+**Küstenlinie und Gelände haben auf allen drei Achsen denselben Maßstab von 1 ∶ 50.000.** Wähle im [3D-Modell](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) **Gelände** und blende **Küstenlinie** ein, um die Proportionen zu prüfen. Beim Drehen der Insel bleibt die Linie auf Meereshöhe. Ein Klick auf eine Landzelle zeigt ihre Höhe und die entsprechende Zahl ganzer Platten im Bauplan. Die 19 Bauwerke sind zur besseren Erkennbarkeit vergrößert und in dieser Ansicht ausgeblendet.
 
-**Bei 1× haben Küstenlinie und Gelände auf allen drei Achsen denselben Maßstab von 1 ∶ 50.000.** Wer die Proportionen prüfen möchte, wählt im 1×-Modell **Gelände** und blendet **Küstenlinie** ein. Beim Drehen der Insel bleibt die Linie auf Meereshöhe. Ein Klick auf eine Landzelle zeigt ihre Höhe und die entsprechende Zahl ganzer Platten im Bauplan. Die 19 Bauwerke sind zur besseren Erkennbarkeit vergrößert und in dieser Ansicht ausgeblendet.
+Die [Übersicht](https://open-brick-atlas.github.io/ibiza-skyline/), der [Prüfbericht](VERBUND.md) und die maschinenlesbaren [Kennzahlen](https://open-brick-atlas.github.io/ibiza-skyline/varianten.json) beziehen sich auf den Bauplan mit Höhenfaktor 1×. Die frühere [Studie zu drei Bauhöhen](https://github.com/open-brick-atlas/ibiza-skyline/tree/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b) bleibt im Git-Verlauf verfügbar.
 
 ## Geografische Grundlage
 
@@ -135,13 +135,13 @@ Pro Schritt kommen höchstens 16 Teile hinzu. Lege die ersten Grundplatten auf e
 
 Der 1×-Aufbau verwendet den gespeicherten [Sockelplan](daten/sockel.json) und [Reliefplan](daten/reliefplan.json). Er prüft ihre Belegung gegen das Raster. Die [Dokumentation zum Verbund](VERBUND.md) beschreibt die Optimierung, den Vergleich von Fugen, Teilebedarf und Kosten sowie die Grenzen des Biegemodells. Die [Preis- und Massendaten](daten/kosten.json) sind eine Momentaufnahme. Vor einer Bestellung sind Verfügbarkeit, Stückzahlen und die Übereinstimmung mit dem tatsächlichen Warenkorb zu prüfen.
 
-Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt beide **grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Sie fehlen in den Schritten 341 und 344. Ein weiterer Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/d2cce7979455be92cc698fb4b0c79d7282f5e848) prüft den Teilebedarf und die Verbindungen. Ein Probebau zur Kontrolle von Klemmkraft, Steifigkeit und Transportfähigkeit steht aus.
+Die [Tests](test_insel.py) lesen die gespeicherten Dateien erneut ein. Sie kontrollieren Lage, Drehung, Farbe, volle Auflage, Noppenkontakt, Stückzahlen und bytegleiche Reproduktion. Ein Fehlertest entfernt beide **grünen Platten 1 × 8** (346028) aus einem simulierten Bestand. Sie fehlen in den Schritten 341 und 344. Ein weiterer Test verschiebt eine Platte in LDraw bei unveränderter Gesamtmenge. Das [Skyline Toolset](https://github.com/open-brick-atlas/skyline-toolset/tree/10bf923bfba0f1caafb5c3788b31eb5302546de5) prüft zusätzlich den Höhenmaßstab, den Teilebedarf und die Verbindungen. Ein Probebau zur Kontrolle von Klemmkraft, Steifigkeit und Transportfähigkeit steht aus.
 
 ## 3D-Ansicht
 
 Die [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) enthält Modell, LDraw und Bestellliste in einer HTML-Datei und läuft auch offline. Ziehen dreht die Insel. Mit zwei Fingern oder mit Strg bzw. ⌘ und dem Mausrad lässt sich zoomen. Mit gedrückter Umschalttaste verschiebt Ziehen die Ansicht. Der Kompass stellt die Draufsicht mit Norden oben her.
 
-- **Gelände** blendet Bauwerke und Fundamente aus und zeigt die Höhe jeder Landzelle vor der Rundung auf ganze Platten. Die Ansicht startet mit dem Höhenfaktor des gewählten Modells. Bei 2,5× oder 5× schaltet **1× real** zum Vergleich auf reale Proportionen. Die Höhenangaben, das Modell und die Downloads bleiben gleich. Die beiden Gipfel sind direkt anwählbar.
+- **Gelände** blendet Bauwerke und Fundamente aus und zeigt die Höhe jeder Landzelle vor der Rundung auf ganze Platten. Küstenlinie und Relief bleiben beim Umschalten im Maßstab 1 ∶ 50.000. Die beiden Gipfel sind direkt anwählbar.
 - **Küstenlinie** zeigt im Modell die vereinfachten OSM-Umrisse in der Draufsicht. Im Geländemodus läuft dieselbe Linie beim Drehen und Zoomen mit.
 - **Bauschritte und Teile** zeigt die neuen Teile in Farbe und die früheren grau. Die Materialliste führt zur Einbauposition, auch bei Steinen über drei Lagen.
 - **Verbindungen prüfen** zeigt für den Sockel die Fugen und 29 kritische Kontakte. Im Gesamtmodell gibt es 573 kritische Kontakte. An 556 davon hängt ein einzelnes Teil, an elf eine Gruppe aus zwei Teilen und an sechs eine Gruppe aus drei Teilen. Ein Filter grenzt die Auswahl ein. Die Detailansicht legt den Kontakt frei und nennt beide Bauschritte. Die Zahlen beziehen sich auf zwei getrennte Prüfungen des Sockels und des vollständigen Modells.
@@ -154,14 +154,16 @@ Die [3D-Ansicht](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/) en
 Vom Repository-Stamm aus zuerst das [Toolset bereitstellen](../README.md#selbst-erzeugen). Der Modellaufbau nutzt die eingecheckten Raster und braucht keine GIS-Pakete. Der Ausgabeordner muss neu sein. Die archivierte [16-Teile-Skizze](../skizze/SKIZZE.md) hat eigene Dateien unter `skizze/`.
 
 ```sh
-python3 insel/bauen.py ausgabe/insel --variante 1x
+python3 insel/bauen.py ausgabe/insel
 python3 insel/varianten.py ausgabe/website
 bash insel/pruefen.sh ausgabe/website
 ```
 
-[varianten.py](varianten.py) erzeugt für `1x`, `2-5x` und `5x` je einen Ordner unter `modell/` und unter `bauhilfe/`. Die Höhe einer Landzelle mit dem Wert `h` in Dezimetern ist `(h + 5*s) // (10*s)` Platten über dem Wasser, mit `s` = 160, 64 oder 32 m je Platte. Die Längenmaßstäbe für die Höhe betragen somit 1 ∶ 50.000, 1 ∶ 20.000 und 1 ∶ 10.000. Die Bauwerke bleiben vergrößerte Symbole. Nur 1× greift auf den gespeicherten Reliefplan zurück. Die anderen Varianten berechnen ihre Platten mit der Streifensuche.
+[varianten.py](varianten.py) erzeugt die Übersichtsseite mit den Kennzahlen des einzigen Plans, die 3D-Ansicht unter `modell/1x/` und die Bauhilfe unter `bauhilfe/1x/`. Die Datei `varianten.json` enthält genau einen Eintrag. Ältere Adressen für die überhöhten Bauweisen zeigen einen Archivhinweis. Die Schrittzahlen jener Pläne sind mit der aktuellen Anleitung nicht austauschbar.
 
-[pruefen.sh](pruefen.sh) erzeugt für jedes Modell die Berichte `stabilitaet.json`, `bis3.json`, `gesamt.json` und `kosten.json`. Für die Biegeprüfung ist das Toolset mit der Option `[mechanik]` erforderlich. Die bisherigen Links im Stamm des Webauftritts zeigen auf die 1×-Dateien.
+Das [Maßstabsmodul](https://github.com/open-brick-atlas/skyline-toolset/blob/10bf923bfba0f1caafb5c3788b31eb5302546de5/skyline/massstab.py) leitet die Höhenstufe aus dem horizontalen Raster ab. Für 400 m je Noppe ergibt sich `400 × 3,2 / 8 = 160` m je Platte. Eine Landzelle mit der Höhe `h` in Dezimetern erhält `(h + 800) // 1600` Platten über Wasser. Der [Geometrietest](test_varianten.py) prüft diese Zahl unabhängig an den gebauten Zellen und berücksichtigt die ebenen Fundamente der vergrößerten Bauwerke.
+
+[pruefen.sh](pruefen.sh) kontrolliert den deklarierten Maßstab mit `python3 -m skyline massstab` und erzeugt die Berichte `stabilitaet.json`, `bis3.json`, `gesamt.json` und `kosten.json` unter `modell/1x/`. Die Biegeprüfung benötigt das Toolset mit der Option `[mechanik]`. Die bisherigen Direktlinks auf Bauplan, LDraw, CSV, Sockelprüfung, Gesamtprüfung und Kosten im Stamm der Website bleiben erhalten.
 
 Die CI ergänzt beim Aufbau die Option `--revision "$GITHUB_SHA"`, damit die GitHub-Quellenlinks im HTML auf den geprüften Commit zeigen. Für einen lokalen Aufbau aus einem unveränderten Checkout erfüllt `--revision "$(git rev-parse HEAD)"` denselben Zweck.
 
@@ -171,7 +173,7 @@ Die Browserprüfung arbeitet mit der erzeugten HTML-Datei und den Modelldateien 
 python3 -m pip install playwright==1.62.0
 python3 -m playwright install --only-shell chromium
 python3 insel/auswahl_test.py ausgabe/website
-python3 insel/ansicht_test.py ausgabe/website/modell/*/index.html
+python3 insel/ansicht_test.py ausgabe/website/modell/1x/index.html
 ```
 
 ### Standorte und GIS-Raster
