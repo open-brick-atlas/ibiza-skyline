@@ -71,6 +71,15 @@ BASIS = 2
 MEER = BASIS + 1
 # LDraw: 20 LDU Noppenabstand, 8 LDU je Plattenhöhe.
 STUFE = META["meter"] * 8 // 20
+# Feste Slugs für die stabilen URLs. In der Höhe mit ganzen Metern rechnen.
+STUFEN = {"1x": STUFE, "2-5x": STUFE * 2 // 5, "5x": STUFE // 5}
+PAGES = "https://open-brick-atlas.github.io/ibiza-skyline/"
+
+
+def faktor_text(stufe):
+    return f"{STUFE / stufe:g}×".replace(".", ",")
+
+
 STEINE = {
     (v[1], *map(int, v[0].split()[1::2])): e
     for e, v in KATALOG.items()
@@ -110,9 +119,11 @@ def hoehen_dm():
     return result
 
 
-def relief():
+def relief(stufe=STUFE):
     """Die erste Landplatte liegt bündig mit dem Wasser. Halbe Stufen aufrunden."""
-    return {p: 1 + (h + 5 * STUFE) // (10 * STUFE) for p, h in hoehen_dm().items()}
+    if stufe not in STUFEN.values():
+        raise ValueError("Unbekannte Plattenhöhe")
+    return {p: 1 + (h + 5 * stufe) // (10 * stufe) for p, h in hoehen_dm().items()}
 
 
 def unterbau(boden):
@@ -171,8 +182,8 @@ def architektur(boden):
         yield ort, formen
 
 
-def gestalte():
-    boden = relief()
+def gestalte(stufe=STUFE):
+    boden = relief(stufe)
     farbcode = {name: k for k, name in PALETTE.items()}
     lagen = []
     for z, teile in enumerate(unterbau(boden), 1):
@@ -185,7 +196,7 @@ def gestalte():
         lagen.append(("Mittelmeer" if z == BASIS else "Küstensockel", punkte))
     for z in range(1, max(boden.values()) + 1):
         feld = {p: (oberflaeche(*p) if h == z else "T") for p, h in boden.items() if h >= z}
-        lagen.append((f"Relief · {(z - 1) * STUFE} m", feld))
+        lagen.append((f"Relief · {(z - 1) * stufe} m", feld))
 
     # Dieselbe physische Bezugsebene auch für Land unterhalb der ersten halben Stufe.
     lagen[BASIS][1].update(dict.fromkeys(sockelflaeche(boden) - boden.keys(), "M"))
@@ -264,9 +275,9 @@ def architekturplatten(schichten, steine):
             yield i, gruppe
 
 
-def baue(lagen, optimieren=True, *, referenz=False, steine=True, cache=True):
+def baue(lagen, optimieren=True, *, referenz=False, steine=True, cache=True, stufe=STUFE):
     darunter, seiten, teile = [], [], {}
-    boden = relief()
+    boden = relief(stufe)
     start = unterbau(boden)
     sockel = start if referenz else lade("sockel")
     if len(sockel) != BASIS:
@@ -305,7 +316,7 @@ def baue(lagen, optimieren=True, *, referenz=False, steine=True, cache=True):
             for p, farbe in form.items():
                 if landschaft[i][1].pop(p) != farbe:
                     raise ValueError(f"Falsche Farbe bei {ort['name']}")
-    fest = lade("reliefplan") if cache and optimieren else {}
+    fest = lade("reliefplan") if cache and optimieren and stufe == STUFE else {}
     if fest and set(map(int, fest)) != {
         z for z, (_, f) in enumerate(landschaft, 1) if z > BASIS and f
     }:
@@ -383,16 +394,17 @@ def baue(lagen, optimieren=True, *, referenz=False, steine=True, cache=True):
         "parts": teile,
         "credit": CREDIT,
         "lizenz": "Design CC BY 4.0 · OSM-Daten ODbL 1.0 · siehe LICENSES.md",
-        "massstab": {"meter_pro_noppe": META["meter"], "meter_pro_platte": STUFE, "meer": MEER},
+        "massstab": {"meter_pro_noppe": META["meter"], "meter_pro_platte": stufe, "meer": MEER},
     }
 
 
 def vorschau(plan, orte):
+    stufe = plan["massstab"]["meter_pro_platte"]
     dateien = export(plan)
     basis = stabilitaet.analysiere(plan)
     fugen = basis["fugen"][0]
     gesamt = stabilitaet.analysiere(plan, bis=None)
-    boden = relief()
+    boden = relief(stufe)
     farben = {v[1]: v[2] for v in KATALOG.values()}
     preise = kosten.analysiere(plan, lade("kosten"))
     if not preise["vollstaendig"]:
@@ -421,12 +433,14 @@ def vorschau(plan, orte):
             "punkte": basis["engstellen"],
         },
         "name": "Eivissa",
-        "mass": [max(v) - min(v) + 1 for v in zip(*sockelflaeche(relief()))],
+        "mass": [max(v) - min(v) + 1 for v in zip(*sockelflaeche(boden))],
         "basis": BASIS,
         "fliesen": list(FLIESEN),
         "breite": B,
         "tiefe": T,
         "meter": META["meter"],
+        "stufe": stufe,
+        "faktor": STUFE / stufe,
         "ldr": dateien["ibiza.ldr"],
         "csv": dateien["pick-a-brick.csv"],
         "schritte": [s["s"] for s in plan["pages"] for _ in s["items"]],
@@ -439,7 +453,8 @@ def vorschau(plan, orte):
         "quelle": CREDIT,
         "kueste": lade("kueste"),
         "note": f"Das Wasserband ist {RADIUS} Noppen breit. Für den Schriftzug EIVISSA ist es im Südwesten erweitert. "
-        "Küste und Gelände haben denselben Maßstab 1 : 50.000. Eine Platte entspricht 160 m. Das Baurelief rundet auf die nächste Platte. "
+        f"Die Küstenlinie hat den Maßstab 1 ∶ 50.000. Höhenfaktor {faktor_text(stufe)}. "
+        f"Eine Platte entspricht {stufe} m. Das Baurelief rundet auf die nächste Platte. "
         "Die Bauwerke sind vergrößerte Symbole am jeweiligen Standort. "
         "Im Süden markieren blaugraue Platten die Salzbecken. "
         "Die Grüntöne zeigen Waldanteile, Sandgrün steht für Buschland.",
@@ -453,9 +468,13 @@ def kompakt(obj):
 def export(plan):
     """Der kompakte Plan braucht keine wiederholten Listen der Standardnoppen."""
     gesamt = bestand.summen(bestand.bedarf(plan))
+    stufe = plan["massstab"]["meter_pro_platte"]
+    skala = "1:50000"
+    if stufe != STUFE:
+        skala += f" horizontal, {STUFE / stufe:g}x vertical"
     kopf = (
         "0 Eivissa (Ibiza) - Open Brick Atlas\n0 Name: ibiza.ldr\n0 Author: Open Brick Atlas\n0 !LDRAW_ORG Unofficial_Model\n0 !LICENSE Design CC BY 4.0, OSM data ODbL 1.0 - see LICENSES.md\n"
-        "0 // 400 m/stud, 160 m/plate above layer 3, 1:50000, overscale landmarks\n0 // "
+        f"0 // 400 m/stud, {stufe} m/plate above layer 3, {skala}, overscale landmarks\n0 // "
         + CREDIT
         + "\n"
     )
@@ -477,6 +496,33 @@ def export(plan):
     }
 
 
+def ansicht(modell, slug, revision=None, *, web=False):
+    """Dasselbe eigenständige 3D-Modell für Downloads und relative Projektseiten."""
+    stufe = STUFEN[slug]
+    if modell["stufe"] != stufe:
+        raise ValueError("Modell und URL haben unterschiedliche Höhenmaßstäbe")
+    basis = "../../" if web else PAGES
+    wahl = []
+    for key, wert in STUFEN.items():
+        aktiv = ' aria-current="page"' if key == slug else ""
+        wahl.append(f'<a href="{basis}modell/{key}/"{aktiv}>{faktor_text(wert)}</a>')
+    html = (HIER / "ansicht.html").read_text(encoding="utf-8")
+    if revision:
+        repo = "https://github.com/open-brick-atlas/ibiza-skyline"
+        for link in ("tree", "blob"):
+            html = html.replace(f"{repo}/{link}/main/", f"{repo}/{link}/{revision}/")
+    for marker, wert in {
+        "__BASIS__": basis, "__SLUG__": slug, "__FAKTOR__": faktor_text(stufe),
+        "__WAHL__": "".join(wahl), "__STUFE__": str(stufe),
+    }.items():
+        if marker not in html:
+            raise ValueError(f"Platzhalter fehlt: {marker}")
+        html = html.replace(marker, wert)
+    if html.count("__MODELL__") != 1:
+        raise ValueError("Vorlage prüfen")
+    return html.replace("__MODELL__", kompakt(modell).replace("<", r"\u003c"))
+
+
 def ausgabe():
     parser = argparse.ArgumentParser(description="Ibiza aus dem geografischen Raster bauen")
     parser.add_argument("ziel", type=Path, help="neuer Zielordner")
@@ -488,29 +534,18 @@ def ausgabe():
     parser.add_argument(
         "--revision", help="Git-SHA für unveränderliche Quellenlinks der HTML-Datei"
     )
+    parser.add_argument("--variante", choices=STUFEN, default="1x", help="Höhenfaktor des Bauplans")
     args = parser.parse_args()
     if args.revision and not re.fullmatch(r"[a-f0-9]{40}", args.revision):
         parser.error("--revision erwartet eine vollständige Git-SHA")
-    lagen, orte = gestalte()
-    plan = baue(lagen, referenz=args.referenz)
-    daten = kompakt(vorschau(plan, orte))
-    html = (HIER / "ansicht.html").read_text(encoding="utf-8")
-    if args.revision:
-        repo = "https://github.com/open-brick-atlas/ibiza-skyline"
-        for link in ("tree", "blob"):
-            html = html.replace(f"{repo}/{link}/main/", f"{repo}/{link}/{args.revision}/")
-        for bild in ("ibiza.jpg", "dalt-vila.jpg"):
-            html = html.replace(
-                f'href="https://open-brick-atlas.github.io/ibiza-skyline/{bild}"',
-                f'href="{repo}/blob/{args.revision}/insel/{bild}"',
-            )
-    if html.count("__MODELL__") != 1:
-        raise ValueError("Vorlage prüfen")
-    payload = daten.replace("<", r"\u003c")
+    stufe = STUFEN[args.variante]
+    lagen, orte = gestalte(stufe)
+    plan = baue(lagen, referenz=args.referenz, stufe=stufe)
+    modell = vorschau(plan, orte)
     dateien = {
         **export(plan),
-        "Ibiza-Skyline.html": html.replace("__MODELL__", payload),
-        "ansicht.json": daten,
+        "Ibiza-Skyline.html": ansicht(modell, args.variante, args.revision),
+        "ansicht.json": kompakt(modell),
     }
     args.ziel.mkdir(exist_ok=False, parents=True)
     for name, inhalt in dateien.items():

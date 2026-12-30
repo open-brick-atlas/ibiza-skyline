@@ -98,11 +98,15 @@ def bauwerke(p, seiten):
     assert p.locator("#coast").is_visible()
 
 
-def gelaende(p):
+def gelaende(p, stufe):
     p.click("#terrain")
     p.wait_for_selector("#terrainInfo")
     assert p.locator("#layers").is_hidden()
     assert p.locator("#heading").inner_text() == "Orte entdecken"
+    assert p.evaluate("factor") == 160 / stufe
+    if stufe < 160:
+        assert p.locator("#strongScale").get_attribute("aria-pressed") == "true"
+        p.click("#trueScale")
     assert p.locator("#trueScale").get_attribute("aria-pressed") == "true"
     assert p.evaluate("M.meter == 400 && M.meer == 3 && factor == 1")
     assert p.evaluate("""() => {
@@ -131,17 +135,18 @@ def gelaende(p):
             return Math.hypot(a-q.x,b-q.y)<.001;
         }));
     }""")
-    p.click("#strongScale")
-    assert p.evaluate("factor === 5 && coast")
-    p.click("#trueScale")
-    assert p.evaluate("factor === 1 && coast")
+    if stufe < 160:
+        p.click("#strongScale")
+        assert p.evaluate("factor === M.faktor && coast")
+        p.click("#trueScale")
+        assert p.evaluate("factor === 1 && coast")
     for name in ("sa Talaia", "Es Vedrà"):
         p.locator("#peaks button").filter(has_text=name).click()
         p.wait_for_function("!$('probe').hidden && !motion")
         _, _, z, _, m = p.evaluate("probe")
         assert name in p.inner_text("#piece")
         assert f"{int(m)} m" in p.inner_text("#piece")
-        assert f"{(z - 3) * 160} m" in p.inner_text("#dims")
+        assert f"{(z - 3) * stufe} m" in p.inner_text("#dims")
         # In der Draufsicht einen Punkt per echtem Klick auflösen.
         p.click("#top")
         p.wait_for_function("projection.u===1 && !motion")
@@ -250,7 +255,11 @@ def teste(browser, pfad, mobil):
     assert p.locator("#coastline").is_visible()
     p.click("#home")
     assert p.locator("#coastline").is_hidden()
-    gelaende(p)
+    stufe = plan["massstab"]["meter_pro_platte"]
+    assert p.evaluate("M.stufe") == stufe
+    assert p.locator(".faktorwahl a").count() == 3
+    assert p.inner_text('.faktorwahl [aria-current]') == f"{160 / stufe:g}×".replace(".", ",")
+    gelaende(p, stufe)
     bauwerke(p, seiten)
     p.locator("#places button").filter(has_text="Moscarter").click()
     assert "Moscarter" in p.inner_text("#heading")
@@ -371,5 +380,6 @@ if __name__ == "__main__":
         for mobil in [True, False]:
             args = ["--disable-webgl"] if mobil else ["--enable-unsafe-swiftshader"]
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=args)
-            teste(browser, Path(sys.argv[1]).resolve(), mobil)
+            for datei in sys.argv[1:]:
+                teste(browser, Path(datei).resolve(), mobil)
             browser.close()

@@ -6,10 +6,10 @@ Die Pfade beziehen sich auf das [Repository von Open Brick Atlas](https://github
 
 | Pfad | Inhalt und Lizenz |
 |---|---|
-| `insel/*.py`, `skizze/pruefen.py`, `.github/workflows/*.yml`, `insel/ansicht.html` | Eigener Programmcode einschließlich Tests, Build und Webansicht unter [MIT](LICENSE), © 2026 uwarring82. Bei Weitergabe von Kopien oder wesentlichen Teilen den Urheberrechts- und Lizenzhinweis beilegen. |
+| `insel/*.py`, `insel/pruefen.sh`, `skizze/pruefen.py`, `.github/workflows/*.yml`, `insel/*.html` | Eigener Programmcode einschließlich Tests, Build und Webansicht unter [MIT](LICENSE), © 2026 uwarring82. Bei Weitergabe von Kopien oder wesentlichen Teilen den Urheberrechts- und Lizenzhinweis beilegen. |
 | `insel/bauwerke.py` | Die selbst entworfenen Grundrisse, Farbraster und Schichtfolgen in `BAUTEN` stehen als Modellgestaltung unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Für Programmcode gilt MIT. |
-| `*.md`, `insel/*.md`, `skizze/SKIZZE.md`, `insel/ansicht.html`, `insel/daten/orte.json` | Eigene Texte und Ortsbeschreibungen unter CC BY 4.0. Für die Koordinaten siehe unten. |
-| `insel/ibiza.jpg`, `insel/dalt-vila.jpg`, `insel/sockelvergleich.svg` | Eigene Renderbilder und Grafik unter CC BY 4.0. Bei Abbildungen der Insel die Geodatenhinweise mitführen. |
+| `*.md`, `insel/*.md`, `skizze/SKIZZE.md`, `insel/*.html`, `insel/daten/orte.json` | Eigene Texte und Ortsbeschreibungen unter CC BY 4.0. Für die Koordinaten siehe unten. |
+| `insel/bilder/*.jpg`, `insel/ibiza.jpg`, `insel/dalt-vila.jpg`, `insel/sockelvergleich.svg` | Eigene Renderbilder und Grafik unter CC BY 4.0. Bei Abbildungen der Insel die Geodatenhinweise mitführen. |
 | `insel/daten/sockel.json`, `insel/daten/reliefplan.json`, `insel/modell/plan.json`, `insel/modell/ibiza.ldr` | CC BY 4.0 für die eigene Modellgestaltung, darunter die Anordnung der Teile, Farbwahl, Bauwerke und der Schriftzug. Für die zugrunde liegenden Geodaten gelten die gesonderten Bedingungen unten. |
 | `skizze/ibiza.json`, `skizze/modell/plan.json`, `skizze/modell/modell.ldr` | Die frei entworfene [Skizze](skizze/SKIZZE.md) steht unter CC BY 4.0. Sie enthält keine vermessenen Insel- oder Höhendaten. |
 | `insel/modell/pick-a-brick.csv`, `skizze/modell/pick-a-brick.csv` | Aus dem jeweiligen Plan ermittelte Elementnummern und Stückzahlen. Die Listen enthalten weder Geometrien noch Preise. |

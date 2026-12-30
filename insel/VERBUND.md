@@ -2,6 +2,20 @@
 
 [Modell](../README.md) · [Bauplan](modell/plan.json) · [LDraw](modell/ibiza.ldr) · [Teilebedarf](modell/pick-a-brick.csv) · [Werkzeugstand](https://github.com/open-brick-atlas/skyline-toolset/tree/d2cce7979455be92cc698fb4b0c79d7282f5e848)
 
+## Vergleich der drei aktuellen Baupläne
+
+Die [Prüfung](pruefen.sh) kontrolliert Auflage, Zusammenhalt und die folgenden Obergrenzen je Plan. Die Werte zeigen jeweils die Zahl deckungsgleicher Fugenabschnitte, die Zahl kritischer Einzelkontakte und die größte abtrennbare Gruppe in Teilen.
+
+| Höhenfaktor | Lagen 1 und 2 | Lagen 1 bis 3 | Alle Lagen |
+|---|---:|---:|---:|
+| 1× | 0 / 29 / 1 | 340 / 205 / 1 | [1.127 / 573 / 3](https://open-brick-atlas.github.io/ibiza-skyline/modell/1x/gesamt.json) |
+| 2,5× | 0 / 29 / 1 | 239 / 199 / 2 | [2.206 / 865 / 4](https://open-brick-atlas.github.io/ibiza-skyline/modell/2-5x/gesamt.json) |
+| 5× | 0 / 29 / 1 | 196 / 138 / 2 | [2.957 / 987 / 9](https://open-brick-atlas.github.io/ibiza-skyline/modell/5x/gesamt.json) |
+
+Der Sockel ist bei allen drei Modellen identisch. Bei 2,5× und 5× sitzt die größte abtrennbare Gruppe an Es Vedrà. Die Bauhilfe markiert das Teil über dem Einzelkontakt in Schritt 398. Die Prüfung beschreibt den Noppenverbund. Für eine Aussage über die Belastbarkeit ist ein Probebau erforderlich. Die Grenzwerte sichern den jeweiligen Entwurfsstand gegen Verschlechterungen.
+
+Die folgenden Abschnitte dokumentieren die Optimierung der 1×-Referenz. Der ältere 5×-Entwurf bei `18a7e87` hatte einen anderen Aufbau.
+
 ## Was sich am gesamten Modell ändert
 
 Der [Review zum Stand 18a7e87](https://github.com/open-brick-atlas/ibiza-skyline/issues/1) fand bis zu acht Teile, die nur an einer Noppe hingen. Die Prüfung umfasst jetzt jede Lage bis zur höchsten Oberkante. Alle 3.113 Teile sind verbunden. Jede Unterseite oberhalb der ersten Lage hat auf jeder Zelle eine Auflage. Eine durchgehende Platte oder ein Stein zählt jeweils als ein Teil. Im Inneren eines Steins gibt es keine Noppenverbindung.

@@ -52,7 +52,7 @@ def platten(plan):
     nummern = {}
     folge = Counter()
     letzte = 0
-    bauten = {o["name"]: o["sockel"] for o, _ in architektur(relief())}
+    bauten = {o["name"]: o["sockel"] for o, _ in architektur(relief(plan["massstab"]["meter_pro_platte"]))}
     begonnen = set()
     abschnitt = None
     sockel = {"Küstensockel": 1, "Mittelmeer": 2}

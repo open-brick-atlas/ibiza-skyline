@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f1e7">
-<title>Eivissa · Ibiza · Open Brick Atlas</title>
+<title>Eivissa · 3D-Modell · __FAKTOR__ · Open Brick Atlas</title>
 <meta name="description" content="Eivissa als drehbares Modell aus Klemmbausteinen. Erkunde die Küstenlinie, das Relief, die Bauwerke und die einzelnen Bauschritte.">
-<meta property="og:title" content="Eivissa · Open Brick Atlas">
+<meta property="og:title" content="Eivissa · __FAKTOR__ · Open Brick Atlas">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://open-brick-atlas.github.io/ibiza-skyline/">
-<meta property="og:image" content="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg">
+<meta property="og:url" content="https://open-brick-atlas.github.io/ibiza-skyline/modell/__SLUG__/">
+<meta property="og:image" content="https://open-brick-atlas.github.io/ibiza-skyline/bilder/__SLUG__-insel.jpg">
 <meta property="og:image:alt" content="Die Insel Eivissa aus Klemmbausteinen mit dunkelblauem Küstensaum und weißem Schriftzug.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2319325a'/%3E%3Cpath fill='%23fff' d='M9 6h14v4H13v4h10v4H13v4h10v4H9Z'/%3E%3C/svg%3E">
 <style>
@@ -240,6 +240,24 @@ dialog button{font-size:25px;min-width:44px}
 #downloads{display:flex;gap:18px;flex-wrap:wrap}
 #downloads a{font-size:14px;font-weight:600}
 @media(max-width:540px){#materials{grid-template-columns:1fr 1fr}#materials button{padding:6px;font-size:12px;line-height:1.35}#materials small{display:block;font-size:11px}#build section{gap:4px}#build summary small{display:none}}
+.seitenmenue{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,22px);margin:0 auto 8px;padding:4px 0}
+.seitenmenue a{text-decoration:none;color:#315b57;padding:8px 11px;font-size:14px;font-weight:600;line-height:1.35;border-radius:22px;white-space:nowrap;letter-spacing:normal}
+.seitenmenue a[aria-current]{background:#124743;color:#fff}
+.seitenmenue a:hover,.seitenmenue a:focus-visible{background:#d6e8df;color:#163936}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23164542' stroke-width='2'/%3E%3C/svg%3E");background-position:right 10px center;background-size:15px;background-repeat:no-repeat;padding-right:32px!important}
+@media(max-width:450px){.seitenmenue{gap:4px}.seitenmenue a{font-size:14px;padding:8px 9px}}
+@media(max-width:355px){.seitenmenue a{font-size:13px;padding:8px 5px}}
+
+ header .seitenmenue{margin:0;gap:8px}
+ .faktorwahl{display:flex;align-items:center;gap:4px;margin:12px 0 3px;grid-column:1/-1}
+ .faktorwahl a{font-size:14px;color:#234843;text-decoration:none;padding:7px 10px;border:1px solid #bdcbc3;border-radius:18px;font-weight:600}
+ .faktorwahl a[aria-current]{background:#144642;color:white;border-color:#144642}
+ .faktorwahl a:focus-visible,.faktorwahl a:hover{color:#144642;background:#d6e8df}
+ .study-warning{font-size:14px;line-height:1.45;color:#894320;grid-column:1/-1;margin:7px 0 2px}
+ @media(max-width:880px){header{flex-wrap:wrap;height:auto;gap:2px 6px;padding:5px 0}.brand{font-size:12px}.brand svg{width:26px}header .seitenmenue{order:3;flex:0 0 100%;gap:3px;padding:1px 0 6px}.faktorwahl{margin:7px 0 4px;gap:6px}.faktorwahl a{flex:auto;text-align:center}.intro{padding-top:10px}.study-warning{font-size:13px;margin:4px 0}}
+ @media(max-width:365px){.brand{font-size:11px}.faktorwahl{gap:3px}.faktorwahl a{padding:7px;min-width:40px}}
+  .study-warning a{color:inherit;text-underline-offset:3px}
+ .faktorwahl a{min-width:52px;text-align:center}
 </style>
 </head>
 <body>
@@ -248,14 +266,21 @@ dialog button{font-size:25px;min-width:44px}
     <svg viewBox="0 0 38 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 14 19 5l17 9-17 9zM2 14v8l17 9 17-9v-8M19 23v8"/><ellipse cx="12" cy="12" rx="3" ry="1.65"/><ellipse cx="20" cy="8" rx="3" ry="1.65"/><ellipse cx="19" cy="16" rx="3" ry="1.65"/><ellipse cx="27" cy="12" rx="3" ry="1.65"/></svg>
     Open Brick Atlas
   </div>
+  <nav class="seitenmenue" aria-label="Ansicht wechseln">
+    <a href="__BASIS__#__SLUG__">Höhenvergleich</a>
+    <a href="__BASIS__modell/__SLUG__/" aria-current="page">3D-Modell</a>
+    <a href="__BASIS__bauhilfe/__SLUG__/">Bauhilfe</a>
+  </nav>
   <button id="about" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 17v-6m0-4v1"/></svg><span><span class="long">Modell &amp; </span>Quellen</span></button>
 </header>
-<noscript><p>Die interaktive Ansicht braucht JavaScript. <a href="ibiza.jpg">Insel ansehen</a> · <a href="ibiza.ldr">LDraw herunterladen</a> · <a href="pick-a-brick.csv">Teileliste</a></p></noscript>
+<noscript><p>Die interaktive Ansicht braucht JavaScript. <a href="__BASIS__bilder/__SLUG__-insel.jpg">Insel ansehen</a> · <a href="ibiza.ldr">LDraw herunterladen</a> · <a href="pick-a-brick.csv">Teileliste</a></p></noscript>
 <main>
   <section class="intro">
-    <p class="eyebrow">Balearen &nbsp; / &nbsp; Ibiza</p>
+    <p class="eyebrow">Ibiza · __FAKTOR__ Höhenmaßstab</p>
     <h1>Eivissa</h1>
     <p id="facts"></p>
+    <nav class="faktorwahl" aria-label="Bauhöhe wählen">__WAHL__</nav>
+    <p class="study-warning">__STUFE__ m je Platte · <a id="weakest" href="__BASIS__bauhilfe/__SLUG__/"></a></p>
   </section>
   <section id="explore" aria-labelledby="heading">
     <h2 id="heading">Orte entdecken</h2>
@@ -326,7 +351,7 @@ dialog button{font-size:25px;min-width:44px}
         <strong id="ratio" aria-live="polite"></strong>
         <div id="modeToggle" role="group" aria-label="Höhenmaßstab">
           <button id="trueScale" aria-pressed="true">1× real</button>
-          <button id="strongScale" aria-pressed="false">5× Höhe</button>
+          <button id="strongScale" aria-pressed="false">__FAKTOR__ Höhe</button>
         </div>
       </div>
       <p id="terrainNote"></p>
@@ -386,9 +411,9 @@ dialog button{font-size:25px;min-width:44px}
   <p>Das <a href="https://whc.unesco.org/en/list/417/maps/" target="_blank" rel="noopener">UNESCO-Welterbe von Ibiza</a> umfasst vier Teilgebiete. Für die drei Kulturstätten Dalt Vila mit Stadtmauer, die Nekropole Puig des Molins und die phönizische Siedlung sa Caleta gibt es eigene Bauabschnitte. Das Meeresgebiet zwischen Ibiza und Formentera liegt nur teilweise im Ausschnitt und hat kein eigenes Bauwerk. Die Salzbecken an Land liegen in der Pufferzone.</p>
   <p>Der Regler schneidet das gesamte Modell in horizontalen Schichten. Die Bauschritte folgen dem Bauplan. Auf Sockel und Relief folgen die einzelnen Bauwerke. Tippe auf ein Teil, um seine Elementnummer und seinen Bauschritt zu sehen. Für die Beurteilung von Auflage und Halt ist ein Probebau nötig.</p>
   <p>Zum Verschieben die Umschalttaste halten und ziehen. Pfeiltasten drehen, Plus und Minus zoomen, Pos1 zeigt wieder die ganze Insel. Der Kompass öffnet die Draufsicht. Auf Touchscreens schaltet der Doppelpfeil zwischen Drehen und Scrollen um.</p>
-  <p>Gerenderte Ansichten im Web · <a href="https://open-brick-atlas.github.io/ibiza-skyline/ibiza.jpg" target="_blank" rel="noopener">Ganze Insel</a> · <a href="https://open-brick-atlas.github.io/ibiza-skyline/dalt-vila.jpg" target="_blank" rel="noopener">Dalt Vila</a></p>
-  <p id="downloads"><a id="ldr" download="ibiza.ldr">LDraw-Modell</a><a id="csv" download="pick-a-brick.csv">Bedarf als CSV</a></p>
-  <p>Die Teileliste ist ein Entwurf. Bestand und Lieferbarkeit vor einem Einkauf prüfen.</p>
+  <p><a href="__BASIS__bilder/__SLUG__-insel.jpg" target="_blank" rel="noopener">Insel · __FAKTOR__</a> · <a href="__BASIS__bilder/__SLUG__-detail.jpg" target="_blank" rel="noopener">Südwesten</a> · <a href="__BASIS__#__SLUG__">Höhen vergleichen</a></p>
+  <p id="downloads"><a id="ldr" download="eivissa-__SLUG__.ldr">LDraw-Modell</a><a id="csv" download="eivissa-__SLUG__-teile.csv">Bedarf als CSV</a></p>
+  <p>Die Teileliste gehört zum Entwurf mit Höhenfaktor __FAKTOR__. Bestand und Lieferbarkeit vor einem Einkauf prüfen.</p>
   <hr><p class="small">Herkunft und Nutzung</p>
   <p><a href="https://github.com/open-brick-atlas/ibiza-skyline" target="_blank" rel="noopener">Open Brick Atlas · Ibiza Skyline</a></p>
   <p>Programmcode unter <a href="https://github.com/open-brick-atlas/ibiza-skyline/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>. Eigene Texte, Bilder und Entwurfsbeiträge unter <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Bearbeitete Daten aus <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> unter <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</p>
@@ -402,6 +427,9 @@ dialog button{font-size:25px;min-width:44px}
 'use strict';
 const M = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
+$('weakest').textContent='Bis zu '+M.gesamt.max_abtrennbar+' Teile an einer Noppe';
+$('weakest').href+='#risiko';
+$('modeToggle').hidden=M.faktor===1;
 const {breite:W, tiefe:D, teile:parts, orte:places} = M;
 for(const id of ['csv','ldr']){
   $(id).href=URL.createObjectURL(new Blob([M[id]],{type:id==='csv'?'text/csv':'text/plain'}));
@@ -1205,18 +1233,18 @@ function markHeight(cell){
   const inBricks=z-M.meer;
   summitButtons.get(cell)?.setAttribute('aria-pressed','true');
   $('piece').textContent=(name||'Spalte '+(x+1)+' · Reihe '+(y+1))+' · '+count(m)+' m';
-  $('dims').textContent='Im Baurelief '+count(Math.round(inBricks*elevation*M.meter))+
+  $('dims').textContent='Im Baurelief '+count(inBricks*M.stufe)+
     ' m · '+inBricks+(inBricks===1?' Platte':' Platten')+' über Wasser';
   $('detail').hidden=false;schedule();
 }
 function terrainScale(n){
   factor=n;
-  $('ratio').textContent=n===1?'1 ∶ 50.000 auf allen Achsen':'5-fache Überhöhung';
+  $('ratio').textContent=n===1?'1 ∶ 50.000 auf allen Achsen':count(n)+'-fache Überhöhung';
   $('terrainNote').textContent=n===1?
     'Pro Zelle 400 × 400 m. Die Höhen stammen aus dem Oberflächenmodell und den beiden Gipfelangaben. Die Rundung auf ganze Platten entfällt.':
-    'Nur die Ansicht ist steiler. Eine Rasterzelle entspricht weiterhin 400 × 400 m. Die abgelesenen Höhen bleiben unverändert.';
+    'Das Gelände zeigt die Überhöhung des gewählten Bauplans vor der Rundung auf Platten. Eine Zelle entspricht 400 × 400 m.';
   $('trueScale').setAttribute('aria-pressed',String(n===1));
-  $('strongScale').setAttribute('aria-pressed',String(n===5));
+  $('strongScale').setAttribute('aria-pressed',String(n===M.faktor));
   if(probe&&view.zoom>1.5){motion=null;view.z=probe[4]*factor/M.meter/2}
   schedule();
 }
@@ -1230,14 +1258,14 @@ function setTerrain(active){
   $('marks').hidden=active;$('shade').setAttribute('visibility',active?'hidden':'visible');
   $('guide').textContent=active?
     'Wähle einen Ort für die vergrößerte Ansicht seines Bauwerks im Modell.':modelGuide;
-  if(active)terrainScale(1);
+  if(active)terrainScale(M.faktor);
   else slice(levels.length);
   motion=null;view={...start(),...(active?{e:37}:{})};schedule();
 }
 const modelGuide=$('guide').textContent;
 $('terrain').onclick=()=>setTerrain(!terrain);
 $('trueScale').onclick=()=>terrainScale(1);
-$('strongScale').onclick=()=>terrainScale(5);
+$('strongScale').onclick=()=>terrainScale(M.faktor);
 
 // Ein flaches Feld pro Rasterzelle, kein künstlicher Sockel. Zeichnen und
 // Treffertest verwenden dieselben Flächen in derselben Tiefenreihenfolge.
